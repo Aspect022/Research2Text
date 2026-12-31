@@ -84,7 +84,7 @@ INDEX_BATCH_SIZE = 64
 
 # Validator Agent
 MAX_HEAL_ATTEMPTS = 3          # How many times to retry failing code
-EXECUTION_TIMEOUT = None       # No timeout limit (allows model downloads, long training runs)
+EXECUTION_TIMEOUT = 180        # Seconds before generated code is stopped
 DOCKER_BUILD_TIMEOUT = 120     # Seconds for Docker image build
 DOCKER_MEMORY_LIMIT = "512m"
 DOCKER_CPU_LIMIT = "1"

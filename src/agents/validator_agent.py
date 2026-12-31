@@ -230,6 +230,7 @@ class ValidatorAgent(BaseAgent):
             current_files = files.copy()
             attempts = 0
             last_error = None
+            failures: List[str] = []
 
             while attempts < self._max_heal_attempts:
                 attempts += 1
@@ -237,21 +238,19 @@ class ValidatorAgent(BaseAgent):
 
                 result = self._run_in_sandbox(sandbox_path, entry)
 
-                # Check for success markers in output (even if returncode != 0 due to warnings)
-                output = result["stdout"] + result["stderr"]
-                success_markers = ["Training complete", "Best val accuracy", "Model saved", "completed"]
-                has_success_marker = any(m in output for m in success_markers)
-
-                if result["returncode"] == 0 or has_success_marker:
+                if result["returncode"] == 0:
                     logger.info(f"[Validator] Execution succeeded on attempt {attempts}")
                     return {
                         "success": True,
                         "attempts": attempts,
-                        "stdout": result["stdout"][:1000],
+                        "stdout": result["stdout"][-4000:],
                         "entry_point": entry,
+                        "files": current_files,
+                        "failures": failures,
                     }
 
                 last_error = result["stderr"] or result["stdout"]
+                failures.append(last_error[-1500:])
                 logger.warning(f"[Validator] Attempt {attempts} failed: {last_error[:200]}")
 
                 # Try LLM-based fix (only if not last attempt)
@@ -266,8 +265,10 @@ class ValidatorAgent(BaseAgent):
             return {
                 "success": False,
                 "attempts": attempts,
-                "last_error": last_error[:500] if last_error else None,
+                "last_error": last_error[-1500:] if last_error else None,
                 "entry_point": entry,
+                "files": current_files,
+                "failures": failures,
             }
         finally:
             # Clean up sandbox
@@ -417,12 +418,12 @@ CMD ["python", "{entry}"]
             prompt = f"""The following Python files failed to execute. Fix the errors and return the corrected files.
 
 ERROR:
-{error_text[:2000]}
+{error_text[-3000:]}
 
 FILES:
-{files_text[:6000]}
+{files_text}
 
-Return ONLY a JSON array of objects with 'path' and 'content' keys. No markdown, no explanation."""
+Return ONLY a JSON array of objects with 'path' and 'content' keys, one for each file you changed. No markdown, no explanation."""
 
             content = router.chat(
                 role="coder",
@@ -447,7 +448,9 @@ Return ONLY a JSON array of objects with 'path' and 'content' keys. No markdown,
                 c = it.get("content")
                 if p and c is not None:
                     fixed.append({"path": p, "content": c})
-            return fixed if fixed else files
+            # Keep the files the model did not need to change.
+            changed = {f["path"] for f in fixed}
+            return [f for f in files if f["path"] not in changed] + fixed
         except Exception as e:
             logger.warning(f"[Validator] LLM fix failed: {e}")
             return files

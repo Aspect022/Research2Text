@@ -7,11 +7,16 @@ Roles:
   - "reasoner" → REASONER_MODEL_CHAIN  (method extraction, analysis, Q&A)
   - "coder"    → CODER_MODEL_CHAIN     (code generation, self-heal, code review)
 
-All models are local via Ollama. Zero API costs.
+Models run locally through Ollama by default, with no API costs.
+Set LLM_PROVIDER=claude to use the signed-in Claude Code CLI instead.
 """
 
 import json
 import logging
+import os
+import shutil
+import subprocess
+import tempfile
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -29,6 +34,10 @@ from config import (
 )
 
 logger = logging.getLogger(__name__)
+
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama").lower()
+CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "haiku")
+CLAUDE_TIMEOUT_SECONDS = 300
 
 
 class LLMRouter:
@@ -153,18 +162,20 @@ class LLMRouter:
         Returns:
             The model's response text.
         """
-        model = self._pick_model(role)
-
         # Inject codegen rules into the system message if requested
         if inject_codegen_rules:
             rules = self.load_codegen_rules()
             if rules:
                 messages = self._inject_rules(messages, rules)
 
+        if LLM_PROVIDER == "claude":
+            return self._chat_claude(role, messages)
+
         if ollama is None:
             logger.error("ollama package not available")
             return ""
 
+        model = self._pick_model(role)
         start = time.time()
         try:
             resp = ollama.chat(
@@ -188,6 +199,38 @@ class LLMRouter:
                 return fallback
 
             return ""
+
+    @staticmethod
+    def _chat_claude(role: str, messages: List[Dict[str, str]]) -> str:
+        """Ask the local Claude Code CLI, which uses the signed-in account."""
+        system = "\n\n".join(m["content"] for m in messages if m.get("role") == "system")
+        prompt = "\n\n".join(m["content"] for m in messages if m.get("role") != "system")
+        start = time.time()
+        with tempfile.TemporaryDirectory() as workdir:
+            # A file, because the coding rules are too long for a Windows command line.
+            system_file = os.path.join(workdir, "system.txt")
+            with open(system_file, "w", encoding="utf-8") as handle:
+                handle.write(system or "Answer the request directly.")
+            try:
+                result = subprocess.run(
+                    [
+                        shutil.which("claude") or "claude",
+                        "-p", "--model", CLAUDE_MODEL, "--tools", "",
+                        "--no-session-persistence", "--strict-mcp-config",
+                        "--disable-slash-commands",
+                        "--system-prompt-file", system_file,
+                    ],
+                    input=prompt, capture_output=True, text=True, encoding="utf-8",
+                    cwd=workdir, timeout=CLAUDE_TIMEOUT_SECONDS, check=True,
+                )
+            except (OSError, subprocess.SubprocessError) as exc:
+                logger.error(f"LLM [{role}:claude] call failed: {exc}")
+                return ""
+        logger.info(
+            f"LLM [{role}:claude-{CLAUDE_MODEL}] responded in {time.time() - start:.1f}s "
+            f"({len(result.stdout)} chars)"
+        )
+        return result.stdout.strip()
 
     def _try_fallback(
         self,
