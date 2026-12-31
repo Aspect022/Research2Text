@@ -3,7 +3,7 @@ Orchestration layer for managing multi-agent workflow.
 Coordinates task dispatch, result aggregation, and error recovery.
 """
 
-from typing import Dict, List, Optional, Any
+from typing import Callable, Dict, List, Optional, Any
 from pathlib import Path
 import time
 import logging
@@ -29,7 +29,13 @@ class Orchestrator:
     Manages workflow, task dispatch, result aggregation, and error recovery.
     """
     
-    def __init__(self):
+    def __init__(self, on_event: Optional[Callable[[Dict[str, Any]], None]] = None):
+        """
+        Args:
+            on_event: Called when an agent starts and finishes, with its id,
+                state ("running", "done" or "failed") and time taken.
+        """
+        self._on_event = on_event
         self.agents: Dict[str, BaseAgent] = {}
         self._initialize_agents()
     
@@ -71,6 +77,7 @@ class Orchestrator:
             )
         
         start_time = time.time()
+        self._emit(agent_id, "running")
         try:
             logger.info(f"[Orchestrator] Dispatching to '{agent_id}'...")
             response = agent.process(message)
@@ -78,16 +85,22 @@ class Orchestrator:
             logger.info(f"[Orchestrator] '{agent_id}' completed in {response.processing_time:.2f}s (success={response.success})")
             if not response.success:
                 logger.warning(f"[Orchestrator] '{agent_id}' failed: {response.error}")
+            self._emit(agent_id, "done" if response.success else "failed", response.processing_time)
             return response
         except Exception as e:
             elapsed = time.time() - start_time
             logger.error(f"[Orchestrator] '{agent_id}' raised exception after {elapsed:.2f}s: {e}")
+            self._emit(agent_id, "failed", elapsed)
             return AgentResponse(
                 success=False,
                 error=f"Agent '{agent_id}' raised exception: {str(e)}",
                 processing_time=elapsed
             )
     
+    def _emit(self, agent_id: str, state: str, seconds: Optional[float] = None) -> None:
+        if self._on_event:
+            self._on_event({"agent": agent_id, "state": state, "seconds": seconds})
+
     def process_paper(self, pdf_path: Optional[Path] = None, paper_base: Optional[str] = None, text: Optional[str] = None) -> Dict[str, Any]:
         """
         Process a research paper through the complete pipeline.
@@ -279,6 +292,11 @@ class Orchestrator:
             )
             validation_response = self.dispatch("validator", validation_msg)
             results["stages"]["validation"] = validation_response.model_dump()
+
+            # The validator may have repaired the code, so hand back that version.
+            execution = validation_response.data.get("execution") or {}
+            if execution.get("files"):
+                results["stages"]["code_generation"]["data"]["files"] = execution["files"]
         
         logger.info(f"[Pipeline] Complete for '{paper_base}'. Errors: {len(results['errors'])}")
         return results
