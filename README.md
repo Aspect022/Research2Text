@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Streamlit](https://img.shields.io/badge/Built%20with-Streamlit-FF6B6B.svg)](https://streamlit.io/)
 [![ChromaDB](https://img.shields.io/badge/Vector%20DB-ChromaDB-4A90E2.svg)](https://www.trychroma.com/)
-[![Phase 2](https://img.shields.io/badge/Phase%202-Paper%20to%20Code-success.svg)](https://github.com/yourusername/research2text)
+[![Phase 2](https://img.shields.io/badge/Phase%202-Paper%20to%20Code-success.svg)](https://github.com/Aspect022/Research2Text)
 
 > **🚀 Phase 2 Now Live!** An advanced AI-powered research assistant that not only processes academic papers and enables intelligent querying through RAG, but also automatically converts research methodologies into executable Python code implementations.
 
@@ -122,8 +122,8 @@ Research2Text transforms the way you interact with academic literature by provid
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/yourusername/research2text.git
-cd research2text
+git clone https://github.com/Aspect022/Research2Text.git
+cd Research2Text
 ```
 
 ### 2. Create Virtual Environment
@@ -373,9 +373,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 📞 Support & Contact
 
 - 📧 **Email**: [jayeshrl2005@gmail.com](mailto:jayeshrl2005@gmail.com)
-- 🐛 **Issues**: [GitHub Issues](https://github.com/yourusername/research2text/issues)
-- 💬 **Discussions**: [GitHub Discussions](https://github.com/yourusername/research2text/discussions)
-- 📖 **Documentation**: [Wiki](https://github.com/yourusername/research2text/wiki)
+- 🐛 **Issues**: [GitHub Issues](https://github.com/Aspect022/Research2Text/issues)
+- 💬 **Discussions**: [GitHub Discussions](https://github.com/Aspect022/Research2Text/discussions)
+- 📖 **Documentation**: [Wiki](https://github.com/Aspect022/Research2Text/wiki)
 
 ---
 
@@ -385,6 +385,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 *Transforming how we interact with academic literature, one paper at a time.*
 
-[⭐ Star this repository](https://github.com/yourusername/research2text) | [🍴 Fork it](https://github.com/yourusername/research2text/fork) | [📝 Report Issues](https://github.com/yourusername/research2text/issues)
+[⭐ Star this repository](https://github.com/Aspect022/Research2Text) | [🍴 Fork it](https://github.com/Aspect022/Research2Text/fork) | [📝 Report Issues](https://github.com/Aspect022/Research2Text/issues)
 
 </div>
