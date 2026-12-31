@@ -4,6 +4,7 @@ Responsibility: Synthesize complete executable Python projects
 """
 
 from typing import Dict, Any, List
+import re
 import sys
 from pathlib import Path
 
@@ -46,7 +47,7 @@ class CodeArchitectAgent(BaseAgent):
             if datasets and datasets.get("loaders"):
                 for loader_info in datasets["loaders"]:
                     generated_files.append(GeneratedFile(
-                        path=f"load_{loader_info.get('dataset', 'dataset')}.py",
+                        path="load_" + re.sub(r"\W+", "_", str(loader_info.get("dataset") or "dataset")) + ".py",
                         content=loader_info.get("code", "")
                     ))
             

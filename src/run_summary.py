@@ -1,5 +1,7 @@
 """Turn the orchestrator's full result into the small JSON file the website shows."""
 
+import re
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 # The order the agents run in, and what each one does, in plain words.
@@ -16,6 +18,13 @@ AGENTS = [
 ]
 
 FILE_ORDER = {"model.py": 0, "train.py": 1, "utils.py": 2, "requirements.txt": 10}
+
+
+
+def _hide_paths(text: str) -> str:
+    """Take the temporary folder and the home folder out of what the code printed."""
+    text = re.sub(r"[^\s\"']*r2t_(?:sandbox|docker)_\w+[\\/]", "", text)
+    return text.replace(str(Path.home()), "~")
 
 
 def summarize_steps(events: List[Dict[str, Any]], finished: bool = False) -> List[Dict[str, Any]]:
@@ -75,8 +84,8 @@ def summarize_run(result: Dict[str, Any], events: List[Dict[str, Any]],
             "passed": bool(execution.get("success")),
             "attempts": execution.get("attempts", 0),
             "entry": execution.get("entry_point"),
-            "output": execution.get("stdout") or "",
-            "failures": execution.get("failures", []),
+            "output": _hide_paths(execution.get("stdout") or ""),
+            "failures": [_hide_paths(f) for f in execution.get("failures", [])],
         },
         "errors": result.get("errors", []),
     }

@@ -58,8 +58,8 @@ mark { background: var(--pen); color: var(--ink); }
 .spread { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); height: min(46rem, 84svh); min-height: 34rem; border-radius: 0 0.8rem 0.8rem 0.8rem; overflow: hidden; box-shadow: 0 1.5rem 3rem -1.8rem #16241f66; }
 .spread.waiting { background: linear-gradient(90deg, var(--page) 44.4%, var(--board) 44.4%); }
 .paper { background: var(--page); padding: clamp(1.4rem, 2.4vw, 2.4rem); overflow-y: auto; scrollbar-width: thin; }
-.paper h2 { font-size: clamp(1.4rem, 2vw, 1.85rem); }
-.paper .by { color: var(--soft); font-size: 0.94rem; margin: 0.6rem 0 1.1rem; }
+.paper h2 { font-size: clamp(1.4rem, 2vw, 1.85rem); margin-bottom: 0.9rem; }
+.paper .by { color: var(--soft); font-size: 0.94rem; margin: -0.3rem 0 1.1rem; }
 .paper .how { margin-top: 1.1rem; font-weight: 600; }
 .paper h3 { font-size: 1.02rem; letter-spacing: 0; margin: 1.4rem 0 0.5rem; }
 .facts { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; }
