@@ -255,7 +255,7 @@ class Orchestrator:
                 "method_struct": method_struct,
                 "equations": [r.get("data", {}) for r in equation_results if r.get("success")],
                 "datasets": dataset_response.data,
-                "paper_text": extracted_text,
+                "paper_text": "\n\n".join(method_response.data.get("method_sections") or []) or extracted_text,
             }
         )
         code_response = self.dispatch("code_architect", code_msg)

@@ -1,0 +1,536 @@
+{
+ "paper": {
+  "title": "Attention Is All You Need",
+  "authors": "Vaswani et al.",
+  "year": "2017",
+  "url": "https://arxiv.org/abs/1706.03762"
+ },
+ "steps": [
+  {
+   "id": "ingest",
+   "label": "Read the PDF",
+   "state": "done",
+   "seconds": 0.51
+  },
+  {
+   "id": "vision",
+   "label": "Look at figures and tables",
+   "state": "done",
+   "seconds": 0.0
+  },
+  {
+   "id": "chunking",
+   "label": "Split the text",
+   "state": "done",
+   "seconds": 32.07
+  },
+  {
+   "id": "method_extractor",
+   "label": "Find the method",
+   "state": "done",
+   "seconds": 21.5
+  },
+  {
+   "id": "equation",
+   "label": "Read the equations",
+   "state": "done",
+   "seconds": 0.01
+  },
+  {
+   "id": "dataset_loader",
+   "label": "Match the datasets",
+   "state": "done",
+   "seconds": 0.0
+  },
+  {
+   "id": "code_architect",
+   "label": "Write the code",
+   "state": "done",
+   "seconds": 74.92
+  },
+  {
+   "id": "graph_builder",
+   "label": "Map what was found",
+   "state": "done",
+   "seconds": 0.0
+  },
+  {
+   "id": "validator",
+   "label": "Run and repair the code",
+   "state": "done",
+   "seconds": 33.58
+  }
+ ],
+ "read": {
+  "characters": 39512,
+  "images": 3,
+  "tables": 0,
+  "chunks": 10
+ },
+ "method": {
+  "algorithm_name": "Transformer",
+  "equations": [
+   "Scaled Dot-Product Attention",
+   "Multi-Head Attention",
+   "Position-wise Feed-Forward Network",
+   "Residual Sub-layer with Layer Normalization",
+   "Sinusoidal Positional Encoding",
+   "Learning Rate Schedule"
+  ],
+  "datasets": [
+   "WMT 2014 English-German",
+   "WMT 2014 English-French",
+   "newstest2014"
+  ],
+  "training": {
+   "optimizer": "Adam (beta1=0.9, beta2=0.98, epsilon=1e-9)",
+   "loss": null,
+   "epochs": null,
+   "learning_rate": null,
+   "batch_size": null
+  },
+  "inputs": {},
+  "outputs": {},
+  "inputs_description": "Source sequence of symbols (x_1, ..., x_n) tokenized with byte-pair encoding or word-piece, plus previously generated target symbols during auto-regressive decoding",
+  "outputs_description": "Sequence of output symbols (y_1, ..., y_m), with next-token probabilities produced by a linear transformation and softmax over the decoder output",
+  "references": [
+   "[1], layer normalization",
+   "[2], encoder-decoder structure; additive attention",
+   "[3], byte-pair encoding; additive attention comparison",
+   "[9], ConvS2S; learned positional embeddings; encoder-decoder attention mechanisms in sequence-to-sequence models",
+   "[10], auto-regressive models",
+   "[11], residual connection",
+   "[18], ByteNet (comparison model)",
+   "[20], Adam optimizer",
+   "[30], weight sharing between embeddings and pre-softmax linear transformation",
+   "[32], MoE (comparison model)",
+   "[33], dropout",
+   "[35], encoder-decoder structure",
+   "[36], label smoothing",
+   "[38], GNMT; word-piece vocabulary; sequence-to-sequence models",
+   "[39], Deep-Att + PosUnk (comparison model)"
+  ],
+  "architecture": {
+   "layer_types": [
+    "multi-head self-attention",
+    "encoder-decoder multi-head attention",
+    "position-wise fully connected feed-forward network",
+    "embedding layers",
+    "pre-softmax linear transformation with softmax"
+   ],
+   "input_shape": "sequence of symbol representations (x_1, ..., x_n), embedded to dimension d_model = 512",
+   "output_shape": "sequence of output symbols (y_1, ..., y_m), generated auto-regressively one element at a time",
+   "num_classes": null,
+   "hidden_dims": [
+    512,
+    2048,
+    64,
+    64,
+    8,
+    6,
+    6
+   ],
+   "attention_type": "multi-head scaled dot-product attention (self-attention and encoder-decoder attention)",
+   "preprocessing": [
+    "byte-pair encoding (EN-DE); word-piece tokenization with 32000 vocabulary (EN-FR); batching by approximate sequence length; learned embeddings with sinusoidal positional encodings"
+   ],
+   "key_components": [
+    "stacked encoder and decoder (N=6 identical layers each)",
+    "multi-head self-attention",
+    "encoder-decoder attention",
+    "masked self-attention in decoder to preserve auto-regressive property",
+    "position-wise feed-forward networks",
+    "residual connections followed by layer normalization",
+    "sinusoidal positional encodings",
+    "shared weight matrix between embedding layers and pre-softmax linear transformation"
+   ]
+  },
+  "paper_summary": "The Transformer is a neural sequence transduction model that uses stacked self-attention and point-wise, fully connected layers in an encoder-decoder structure, with no recurrence or convolution. It uses multi-head scaled dot-product attention, sinusoidal positional encodings, and residual connections with layer normalization. It was trained on WMT 2014 English-German and English-French and reported BLEU scores of 27.3 (base) and 28.4 (big) on EN-DE, and 38.1 (base) and 41.8 (big) on EN-FR, at lower training cost than prior models."
+ },
+ "confidence": {
+  "algorithm_name": {
+   "score": 1.0,
+   "source": "explicit",
+   "evidence": "...ple network architecture, the Transformer,\nbased solely on attention me..."
+  },
+  "datasets": {
+   "score": 0.9500000000000001,
+   "source": "explicit",
+   "evidence": "Found 3/3 datasets in text"
+  },
+  "training.optimizer": {
+   "score": 0.3,
+   "source": "inferred",
+   "evidence": "Value 'Adam (beta1=0.9, beta2=0.98, epsilon=1e-9)' not found in text"
+  },
+  "equations": {
+   "score": 0.9500000000000001,
+   "source": "explicit",
+   "evidence": "Found 6/6 equations in text"
+  },
+  "architecture.layer_types": {
+   "score": 0.9099999999999999,
+   "source": "explicit",
+   "evidence": "Found 5/5 layers in text"
+  }
+ },
+ "equations": [
+  {
+   "text": "Scaled Dot-Product Attention",
+   "sympy": null
+  },
+  {
+   "text": "Position-wise Feed-Forward Network",
+   "sympy": null
+  },
+  {
+   "text": "Residual Sub-layer with Layer Normalization",
+   "sympy": null
+  },
+  {
+   "text": "Multi-Head Attention",
+   "sympy": null
+  },
+  {
+   "text": "Sinusoidal Positional Encoding",
+   "sympy": null
+  },
+  {
+   "text": "Learning Rate Schedule",
+   "sympy": null
+  }
+ ],
+ "graph": {
+  "nodes": [
+   {
+    "id": "paper_transformer",
+    "type": "Paper",
+    "label": "transformer",
+    "properties": {}
+   },
+   {
+    "id": "algorithm_transformer",
+    "type": "Algorithm",
+    "label": "Transformer",
+    "properties": {}
+   },
+   {
+    "id": "dataset_WMT 2014 English-German",
+    "type": "Dataset",
+    "label": "WMT 2014 English-German",
+    "properties": {}
+   },
+   {
+    "id": "dataset_WMT 2014 English-French",
+    "type": "Dataset",
+    "label": "WMT 2014 English-French",
+    "properties": {}
+   },
+   {
+    "id": "dataset_newstest2014",
+    "type": "Dataset",
+    "label": "newstest2014",
+    "properties": {}
+   },
+   {
+    "id": "equation_transformer_0",
+    "type": "Equation",
+    "label": "Scaled Dot-Product Attention",
+    "properties": {
+     "sympy": null,
+     "pytorch": null
+    }
+   },
+   {
+    "id": "equation_transformer_1",
+    "type": "Equation",
+    "label": "Position-wise Feed-Forward Network",
+    "properties": {
+     "sympy": null,
+     "pytorch": null
+    }
+   },
+   {
+    "id": "equation_transformer_2",
+    "type": "Equation",
+    "label": "Residual Sub-layer with Layer Normalization",
+    "properties": {
+     "sympy": null,
+     "pytorch": null
+    }
+   },
+   {
+    "id": "equation_transformer_3",
+    "type": "Equation",
+    "label": "Multi-Head Attention",
+    "properties": {
+     "sympy": null,
+     "pytorch": null
+    }
+   },
+   {
+    "id": "equation_transformer_4",
+    "type": "Equation",
+    "label": "Sinusoidal Positional Encoding",
+    "properties": {
+     "sympy": null,
+     "pytorch": null
+    }
+   },
+   {
+    "id": "equation_transformer_5",
+    "type": "Equation",
+    "label": "Learning Rate Schedule",
+    "properties": {
+     "sympy": null,
+     "pytorch": null
+    }
+   },
+   {
+    "id": "citation_transformer_[1], layer normalization",
+    "type": "Citation",
+    "label": "[1], layer normalization",
+    "properties": {}
+   },
+   {
+    "id": "citation_transformer_[2], encoder-decoder structure; additive attention",
+    "type": "Citation",
+    "label": "[2], encoder-decoder structure; additive attention",
+    "properties": {}
+   },
+   {
+    "id": "citation_transformer_[3], byte-pair encoding; additive attention comparison",
+    "type": "Citation",
+    "label": "[3], byte-pair encoding; additive attention comparison",
+    "properties": {}
+   },
+   {
+    "id": "citation_transformer_[9], ConvS2S; learned positional embeddings; encoder-decoder attention mechanisms in sequence-to-sequence models",
+    "type": "Citation",
+    "label": "[9], ConvS2S; learned positional embeddings; encoder-decoder attention mechanisms in sequence-to-sequence models",
+    "properties": {}
+   },
+   {
+    "id": "citation_transformer_[10], auto-regressive models",
+    "type": "Citation",
+    "label": "[10], auto-regressive models",
+    "properties": {}
+   },
+   {
+    "id": "citation_transformer_[11], residual connection",
+    "type": "Citation",
+    "label": "[11], residual connection",
+    "properties": {}
+   },
+   {
+    "id": "citation_transformer_[18], ByteNet (comparison model)",
+    "type": "Citation",
+    "label": "[18], ByteNet (comparison model)",
+    "properties": {}
+   },
+   {
+    "id": "citation_transformer_[20], Adam optimizer",
+    "type": "Citation",
+    "label": "[20], Adam optimizer",
+    "properties": {}
+   },
+   {
+    "id": "citation_transformer_[30], weight sharing between embeddings and pre-softmax linear transformation",
+    "type": "Citation",
+    "label": "[30], weight sharing between embeddings and pre-softmax linear transformation",
+    "properties": {}
+   },
+   {
+    "id": "citation_transformer_[32], MoE (comparison model)",
+    "type": "Citation",
+    "label": "[32], MoE (comparison model)",
+    "properties": {}
+   },
+   {
+    "id": "citation_transformer_[33], dropout",
+    "type": "Citation",
+    "label": "[33], dropout",
+    "properties": {}
+   },
+   {
+    "id": "citation_transformer_[35], encoder-decoder structure",
+    "type": "Citation",
+    "label": "[35], encoder-decoder structure",
+    "properties": {}
+   },
+   {
+    "id": "citation_transformer_[36], label smoothing",
+    "type": "Citation",
+    "label": "[36], label smoothing",
+    "properties": {}
+   },
+   {
+    "id": "citation_transformer_[38], GNMT; word-piece vocabulary; sequence-to-sequence models",
+    "type": "Citation",
+    "label": "[38], GNMT; word-piece vocabulary; sequence-to-sequence models",
+    "properties": {}
+   },
+   {
+    "id": "citation_transformer_[39], Deep-Att + PosUnk (comparison model)",
+    "type": "Citation",
+    "label": "[39], Deep-Att + PosUnk (comparison model)",
+    "properties": {}
+   }
+  ],
+  "edges": [
+   {
+    "source": "paper_transformer",
+    "target": "algorithm_transformer",
+    "type": "contains"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "dataset_WMT 2014 English-German",
+    "type": "uses"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "dataset_WMT 2014 English-French",
+    "type": "uses"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "dataset_newstest2014",
+    "type": "uses"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "equation_transformer_0",
+    "type": "contains"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "equation_transformer_1",
+    "type": "contains"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "equation_transformer_2",
+    "type": "contains"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "equation_transformer_3",
+    "type": "contains"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "equation_transformer_4",
+    "type": "contains"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "equation_transformer_5",
+    "type": "contains"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "citation_transformer_[1], layer normalization",
+    "type": "cites"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "citation_transformer_[2], encoder-decoder structure; additive attention",
+    "type": "cites"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "citation_transformer_[3], byte-pair encoding; additive attention comparison",
+    "type": "cites"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "citation_transformer_[9], ConvS2S; learned positional embeddings; encoder-decoder attention mechanisms in sequence-to-sequence models",
+    "type": "cites"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "citation_transformer_[10], auto-regressive models",
+    "type": "cites"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "citation_transformer_[11], residual connection",
+    "type": "cites"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "citation_transformer_[18], ByteNet (comparison model)",
+    "type": "cites"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "citation_transformer_[20], Adam optimizer",
+    "type": "cites"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "citation_transformer_[30], weight sharing between embeddings and pre-softmax linear transformation",
+    "type": "cites"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "citation_transformer_[32], MoE (comparison model)",
+    "type": "cites"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "citation_transformer_[33], dropout",
+    "type": "cites"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "citation_transformer_[35], encoder-decoder structure",
+    "type": "cites"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "citation_transformer_[36], label smoothing",
+    "type": "cites"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "citation_transformer_[38], GNMT; word-piece vocabulary; sequence-to-sequence models",
+    "type": "cites"
+   },
+   {
+    "source": "paper_transformer",
+    "target": "citation_transformer_[39], Deep-Att + PosUnk (comparison model)",
+    "type": "cites"
+   }
+  ]
+ },
+ "files": [
+  {
+   "path": "model.py",
+   "content": "'''Transformer encoder-decoder from 'Attention Is All You Need' (Section 3).'''\nimport math\nfrom typing import Optional\n\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\n\ndef scaled_dot_product_attention(\n    query: torch.Tensor,\n    key: torch.Tensor,\n    value: torch.Tensor,\n    mask: Optional[torch.Tensor] = None,\n) -> tuple[torch.Tensor, torch.Tensor]:\n    '''Eq. 1: softmax(Q K^T / sqrt(d_k)) V.\n\n    Args:\n        query: (B, h, Lq, d_k)\n        key: (B, h, Lk, d_k)\n        value: (B, h, Lk, d_v)\n        mask: boolean, broadcastable to (B, h, Lq, Lk). True means 'may attend'.\n\n    Returns:\n        Output (B, h, Lq, d_v) and attention weights (B, h, Lq, Lk).\n    '''\n    d_k = query.size(-1)\n    scores = query @ key.transpose(-2, -1) / math.sqrt(d_k)  # (B, h, Lq, Lk)\n    if mask is not None:\n        # Illegal connections are set to -inf before the softmax (Section 3.2.3)\n        scores = scores.masked_fill(~mask, float('-inf'))\n    weights = F.softmax(scores, dim=-1)\n    return weights @ value, weights\n\n\nclass MultiHeadAttention(nn.Module):\n    '''h parallel attention heads with d_k = d_v = d_model / h.'''\n\n    def __init__(self, d_model: int, num_heads: int) -> None:\n        super().__init__()\n        if d_model % num_heads != 0:\n            raise ValueError('d_model must be divisible by num_heads')\n        self.num_heads = num_heads\n        self.d_k = d_model // num_heads\n        # The paper defines the projections as matrices, so there is no bias\n        self.w_q = nn.Linear(d_model, d_model, bias=False)\n        self.w_k = nn.Linear(d_model, d_model, bias=False)\n        self.w_v = nn.Linear(d_model, d_model, bias=False)\n        self.w_o = nn.Linear(d_model, d_model, bias=False)\n\n    def _split_heads(self, x: torch.Tensor) -> torch.Tensor:\n        batch, length, _ = x.shape\n        # (B, L, d_model) -> (B, h, L, d_k)\n        return x.view(batch, length, self.num_heads, self.d_k).transpose(1, 2)\n\n    def forward(\n        self,\n        query: torch.Tensor,\n        key: torch.Tensor,\n        value: torch.Tensor,\n        mask: Optional[torch.Tensor] = None,\n    ) -> torch.Tensor:\n        q = self._split_heads(self.w_q(query))  # (B, h, Lq, d_k)\n        k = self._split_heads(self.w_k(key))    # (B, h, Lk, d_k)\n        v = self._split_heads(self.w_v(value))  # (B, h, Lk, d_v)\n        out, _ = scaled_dot_product_attention(q, k, v, mask)  # (B, h, Lq, d_v)\n        batch, _, length, _ = out.shape\n        out = out.transpose(1, 2).reshape(batch, length, -1)  # (B, Lq, d_model)\n        return self.w_o(out)\n\n\nclass PositionwiseFeedForward(nn.Module):\n    '''Eq. 2: max(0, x W1 + b1) W2 + b2, applied to each position.'''\n\n    def __init__(self, d_model: int, d_ff: int) -> None:\n        super().__init__()\n        self.linear1 = nn.Linear(d_model, d_ff)\n        self.linear2 = nn.Linear(d_ff, d_model)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        # (B, L, d_model) -> (B, L, d_ff) -> (B, L, d_model)\n        return self.linear2(F.relu(self.linear1(x)))\n\n\nclass SublayerConnection(nn.Module):\n    '''LayerNorm(x + Dropout(Sublayer(x))), the post-norm form used in the paper.'''\n\n    def __init__(self, d_model: int, dropout: float) -> None:\n        super().__init__()\n        self.norm = nn.LayerNorm(d_model)\n        self.dropout = nn.Dropout(dropout)\n\n    def forward(self, x: torch.Tensor, sublayer_out: torch.Tensor) -> torch.Tensor:\n        return self.norm(x + self.dropout(sublayer_out))  # (B, L, d_model)\n\n\nclass EncoderLayer(nn.Module):\n    '''Self-attention followed by a feed-forward network.'''\n\n    def __init__(self, d_model: int, num_heads: int, d_ff: int, dropout: float) -> None:\n        super().__init__()\n        self.self_attn = MultiHeadAttention(d_model, num_heads)\n        self.ffn = PositionwiseFeedForward(d_model, d_ff)\n        self.sublayer1 = SublayerConnection(d_model, dropout)\n        self.sublayer2 = SublayerConnection(d_model, dropout)\n\n    def forward(self, x: torch.Tensor, src_mask: torch.Tensor) -> torch.Tensor:\n        x = self.sublayer1(x, self.self_attn(x, x, x, src_mask))  # (B, S, d_model)\n        return self.sublayer2(x, self.ffn(x))                     # (B, S, d_model)\n\n\nclass DecoderLayer(nn.Module):\n    '''Masked self-attention, encoder-decoder attention, then feed-forward.'''\n\n    def __init__(self, d_model: int, num_heads: int, d_ff: int, dropout: float) -> None:\n        super().__init__()\n        self.self_attn = MultiHeadAttention(d_model, num_heads)\n        self.cross_attn = MultiHeadAttention(d_model, num_heads)\n        self.ffn = PositionwiseFeedForward(d_model, d_ff)\n        self.sublayer1 = SublayerConnection(d_model, dropout)\n        self.sublayer2 = SublayerConnection(d_model, dropout)\n        self.sublayer3 = SublayerConnection(d_model, dropout)\n\n    def forward(\n        self,\n        x: torch.Tensor,\n        memory: torch.Tensor,\n        src_mask: torch.Tensor,\n        tgt_mask: torch.Tensor,\n    ) -> torch.Tensor:\n        x = self.sublayer1(x, self.self_attn(x, x, x, tgt_mask))             # (B, T, d_model)\n        x = self.sublayer2(x, self.cross_attn(x, memory, memory, src_mask))  # (B, T, d_model)\n        return self.sublayer3(x, self.ffn(x))                                # (B, T, d_model)\n\n\nclass SinusoidalPositionalEncoding(nn.Module):\n    '''PE(pos, 2i) = sin(pos / 10000^(2i/d)), PE(pos, 2i+1) = cos(same).'''\n\n    def __init__(self, d_model: int, max_len: int) -> None:\n        super().__init__()\n        if d_model % 2 != 0:\n            raise ValueError('d_model must be even')\n        position = torch.arange(max_len, dtype=torch.float32).unsqueeze(1)\n        two_i = torch.arange(0, d_model, 2, dtype=torch.float32)\n        angle = position * torch.exp(-math.log(10000.0) * two_i / d_model)\n        pe = torch.zeros(max_len, d_model)\n        pe[:, 0::2] = torch.sin(angle)\n        pe[:, 1::2] = torch.cos(angle)\n        self.register_buffer('pe', pe.unsqueeze(0), persistent=False)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        if x.size(1) > self.pe.size(1):\n            raise ValueError('sequence is longer than max_len')\n        return x + self.pe[:, :x.size(1)]  # (B, L, d_model)\n\n\nclass Transformer(nn.Module):\n    '''Encoder-decoder Transformer with one shared source/target vocabulary.\n\n    One weight matrix is used by the source embedding, the target embedding and\n    the pre-softmax linear layer (Section 3.4).\n    '''\n\n    def __init__(\n        self,\n        vocab_size: int,\n        d_model: int = 512,\n        num_layers: int = 6,\n        num_heads: int = 8,\n        d_ff: int = 2048,\n        dropout: float = 0.1,\n        max_len: int = 5000,\n        pad_id: int = 0,\n    ) -> None:\n        super().__init__()\n        self.d_model = d_model\n        self.pad_id = pad_id\n        self.embedding = nn.Embedding(vocab_size, d_model)\n        self.positional = SinusoidalPositionalEncoding(d_model, max_len)\n        self.dropout = nn.Dropout(dropout)\n        self.encoder = nn.ModuleList(\n            [EncoderLayer(d_model, num_heads, d_ff, dropout) for _ in range(num_layers)]\n        )\n        self.decoder = nn.ModuleList(\n            [DecoderLayer(d_model, num_heads, d_ff, dropout) for _ in range(num_layers)]\n        )\n        self.output_proj = nn.Linear(d_model, vocab_size, bias=False)\n        self._reset_parameters()\n        self.output_proj.weight = self.embedding.weight  # weight sharing\n\n    def _reset_parameters(self) -> None:\n        # The paper does not specify initialization; these are common choices\n        for module in self.modules():\n            if isinstance(module, nn.Linear):\n                nn.init.xavier_uniform_(module.weight)\n                if module.bias is not None:\n                    nn.init.zeros_(module.bias)\n        # std = d_model^-0.5 gives unit scale after multiplying by sqrt(d_model)\n        nn.init.normal_(self.embedding.weight, mean=0.0, std=self.d_model ** -0.5)\n\n    def make_src_mask(self, src: torch.Tensor) -> torch.Tensor:\n        return (src != self.pad_id)[:, None, None, :]  # (B, 1, 1, S)\n\n    def make_tgt_mask(self, tgt: torch.Tensor) -> torch.Tensor:\n        length = tgt.size(1)\n        causal = torch.ones(length, length, dtype=torch.bool, device=tgt.device).tril()\n        padding = (tgt != self.pad_id)[:, None, None, :]  # (B, 1, 1, T)\n        return padding & causal                           # (B, 1, T, T)\n\n    def _embed(self, tokens: torch.Tensor) -> torch.Tensor:\n        x = self.embedding(tokens) * math.sqrt(self.d_model)  # (B, L) -> (B, L, d_model)\n        return self.dropout(self.positional(x))\n\n    def encode(self, src: torch.Tensor) -> torch.Tensor:\n        src_mask = self.make_src_mask(src)\n        x = self._embed(src)  # (B, S, d_model)\n        for layer in self.encoder:\n            x = layer(x, src_mask)\n        return x\n\n    def decode(self, tgt: torch.Tensor, memory: torch.Tensor, src: torch.Tensor) -> torch.Tensor:\n        src_mask = self.make_src_mask(src)\n        tgt_mask = self.make_tgt_mask(tgt)\n        x = self._embed(tgt)  # (B, T, d_model)\n        for layer in self.decoder:\n            x = layer(x, memory, src_mask, tgt_mask)\n        return self.output_proj(x)  # (B, T, vocab) logits; softmax is in the loss\n\n    def forward(self, src: torch.Tensor, tgt: torch.Tensor) -> torch.Tensor:\n        '''src: (B, S) token ids. tgt: (B, T) ids shifted right (starts with BOS).'''\n        return self.decode(tgt, self.encode(src), src)\n\n    @torch.no_grad()\n    def greedy_decode(self, src: torch.Tensor, bos_id: int, eos_id: int, max_new: int) -> torch.Tensor:\n        '''Auto-regressive generation, one symbol at a time.'''\n        self.eval()\n        memory = self.encode(src)\n        out = torch.full((src.size(0), 1), bos_id, dtype=torch.long, device=src.device)\n        done = torch.zeros(src.size(0), dtype=torch.bool, device=src.device)\n        for _ in range(max_new):\n            next_token = self.decode(out, memory, src)[:, -1].argmax(dim=-1)  # (B,)\n            next_token = next_token.masked_fill(done, self.pad_id)\n            out = torch.cat([out, next_token.unsqueeze(1)], dim=1)\n            done |= next_token.eq(eos_id)\n            if done.all():\n                break\n        return out[:, 1:]  # (B, <= max_new)\n"
+  },
+  {
+   "path": "train.py",
+   "content": "'''Train the Transformer on SYNTHETIC translation data.\n\nUsage:\n    python train.py                  # small CPU demo\n    python train.py --config paper   # paper hyperparameters (needs large GPU memory)\n'''\nimport argparse\nimport math\nimport time\nfrom dataclasses import asdict, dataclass\nfrom typing import Optional\n\nimport torch\nimport torch.nn as nn\nimport torch.optim as optim\nfrom torch.utils.data import DataLoader\n\nfrom model import Transformer\nfrom utils import (BOS_ID, EOS_ID, PAD_ID, SyntheticTranslationDataset, TokenBatchSampler,\n                   collate_fn, corpus_bleu, noam_lr, set_seed, trim_at_eos)\n\n\n@dataclass\nclass Config:\n    '''All model, data and training settings.'''\n    vocab_size: int\n    d_model: int\n    num_layers: int\n    num_heads: int\n    d_ff: int\n    dropout: float\n    label_smoothing: float\n    warmup_steps: int\n    max_tokens: int        # padded tokens per batch, per side\n    epochs: Optional[int]  # None means: run until max_steps\n    max_steps: Optional[int]\n    num_train: int\n    num_val: int\n    min_len: int\n    max_len: int\n    # Adam settings are stated in Section 5.3 (the task flagged them as possibly inferred)\n    beta1: float = 0.9\n    beta2: float = 0.98\n    eps: float = 1e-9\n    # Not in the paper excerpt: added as a training safeguard\n    grad_clip: float = 1.0\n    seed: int = 42\n\n\n# Base model from the paper. The learning rate follows Eq. 3, so the generic\n# defaults (lr=0.001, batch size 32, 10 epochs) are deliberately not used.\nPAPER_CONFIG = Config(\n    vocab_size=37000, d_model=512, num_layers=6, num_heads=8, d_ff=2048,\n    dropout=0.1, label_smoothing=0.1, warmup_steps=4000, max_tokens=25000,\n    epochs=None, max_steps=100000, num_train=200000, num_val=3000,\n    min_len=5, max_len=50,\n)\n\n# Same architecture at a much smaller size\nDEMO_CONFIG = Config(\n    vocab_size=32, d_model=64, num_layers=2, num_heads=4, d_ff=128,\n    dropout=0.1, label_smoothing=0.1, warmup_steps=150, max_tokens=384,\n    epochs=3, max_steps=None, num_train=4800, num_val=400,\n    min_len=4, max_len=9,\n)\n\n\ndef run_epoch(\n    model: Transformer,\n    loader: DataLoader,\n    criterion: nn.Module,\n    device: torch.device,\n    cfg: Config,\n    optimizer: Optional[optim.Optimizer] = None,\n    scheduler: Optional[optim.lr_scheduler.LambdaLR] = None,\n    step: int = 0,\n) -> tuple[float, float, int]:\n    '''One pass over the loader. Trains if an optimizer is given.\n\n    Returns per-token loss, per-token accuracy (%) and the global step.\n    '''\n    training = optimizer is not None\n    model.train(training)\n    total_loss, correct, tokens = 0.0, 0, 0\n    with torch.set_grad_enabled(training):\n        for src, tgt_in, tgt_out in loader:\n            if training and cfg.max_steps is not None and step >= cfg.max_steps:\n                break\n            src, tgt_in, tgt_out = src.to(device), tgt_in.to(device), tgt_out.to(device)\n            logits = model(src, tgt_in)  # (B, T, vocab)\n            loss = criterion(logits.flatten(0, 1), tgt_out.flatten())\n            if training:\n                optimizer.zero_grad()\n                loss.backward()\n                torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=cfg.grad_clip)\n                optimizer.step()\n                scheduler.step()\n                step += 1\n            keep = tgt_out != PAD_ID\n            count = int(keep.sum())\n            total_loss += loss.item() * count\n            correct += int((logits.argmax(dim=-1).eq(tgt_out) & keep).sum())\n            tokens += count\n    return total_loss / tokens, 100.0 * correct / tokens, step\n\n\ndef evaluate_decoding(\n    model: Transformer,\n    dataset: SyntheticTranslationDataset,\n    device: torch.device,\n    cfg: Config,\n    num_samples: int = 100,\n) -> tuple[float, float]:\n    '''Greedy decoding on validation samples. Returns (BLEU, exact match %).'''\n    samples = [dataset[i] for i in range(min(num_samples, len(dataset)))]\n    src = collate_fn(samples)[0].to(device)\n    output = model.greedy_decode(src, BOS_ID, EOS_ID, max_new=cfg.max_len + 1)\n    hyps = [trim_at_eos(row) for row in output.tolist()]\n    refs = [target.tolist() for _, target in samples]\n    exact = 100.0 * sum(h == r for h, r in zip(hyps, refs)) / len(refs)\n    return corpus_bleu(hyps, refs), exact\n\n\ndef main() -> None:\n    parser = argparse.ArgumentParser(description='Transformer on synthetic data')\n    parser.add_argument('--config', choices=['demo', 'paper'], default='demo')\n    parser.add_argument('--max-tokens', type=int, default=None, help='override batch size in tokens')\n    args = parser.parse_args()\n\n    cfg = Config(**asdict(DEMO_CONFIG if args.config == 'demo' else PAPER_CONFIG))\n    if args.max_tokens is not None:\n        cfg.max_tokens = args.max_tokens\n\n    set_seed(cfg.seed)\n    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')\n    if device.type == 'cpu' and args.config == 'demo':\n        # Very small models often run slower with many CPU threads\n        torch.set_num_threads(min(4, torch.get_num_threads()))\n\n    print('NOTE: training on SYNTHETIC data (token-substitution translation), not WMT 2014.')\n    print(f'Config: {args.config} | Device: {device}')\n\n    data_args = (cfg.vocab_size, cfg.min_len, cfg.max_len)\n    train_set = SyntheticTranslationDataset(cfg.num_train, *data_args, seed=cfg.seed)\n    val_set = SyntheticTranslationDataset(cfg.num_val, *data_args, seed=cfg.seed + 1)\n    train_loader = DataLoader(\n        train_set,\n        batch_sampler=TokenBatchSampler(train_set.lengths(), cfg.max_tokens, shuffle=True, seed=cfg.seed),\n        collate_fn=collate_fn,\n    )\n    val_loader = DataLoader(\n        val_set,\n        batch_sampler=TokenBatchSampler(val_set.lengths(), cfg.max_tokens, shuffle=False),\n        collate_fn=collate_fn,\n    )\n\n    model = Transformer(\n        vocab_size=cfg.vocab_size, d_model=cfg.d_model, num_layers=cfg.num_layers,\n        num_heads=cfg.num_heads, d_ff=cfg.d_ff, dropout=cfg.dropout, pad_id=PAD_ID,\n    ).to(device)\n    print(f'Parameters: {sum(p.numel() for p in model.parameters()):,}')\n\n    criterion = nn.CrossEntropyLoss(ignore_index=PAD_ID, label_smoothing=cfg.label_smoothing)\n    # Base lr is 1.0 so that LambdaLR yields exactly the value of Eq. 3\n    optimizer = optim.Adam(model.parameters(), lr=1.0, betas=(cfg.beta1, cfg.beta2), eps=cfg.eps)\n    scheduler = optim.lr_scheduler.LambdaLR(\n        optimizer, lr_lambda=lambda s: noam_lr(s + 1, cfg.d_model, cfg.warmup_steps)\n    )\n\n    epochs = cfg.epochs if cfg.epochs is not None else math.ceil(cfg.max_steps / len(train_loader))\n    best_val_loss = float('inf')\n    step = 0\n    start = time.time()\n    for epoch in range(1, epochs + 1):\n        train_loss, train_acc, step = run_epoch(\n            model, train_loader, criterion, device, cfg, optimizer, scheduler, step\n        )\n        val_loss, val_acc, _ = run_epoch(model, val_loader, criterion, device, cfg)\n        print(f'Epoch {epoch}/{epochs} | step {step} | '\n              f'Train Loss: {train_loss:.4f} Acc: {train_acc:.2f}% | '\n              f'Val Loss: {val_loss:.4f} Acc: {val_acc:.2f}%', flush=True)\n        if val_loss < best_val_loss:\n            best_val_loss = val_loss\n            torch.save(model.state_dict(), 'best_model.pth')\n            print(f'  -> Saved best model (val_loss={val_loss:.4f})')\n\n    model.load_state_dict(torch.load('best_model.pth', map_location=device, weights_only=True))\n    bleu, exact = evaluate_decoding(model, val_set, device, cfg)\n    print(f'Greedy decoding on synthetic validation data: BLEU {bleu:.2f} | exact match {exact:.1f}%')\n    print(f'Training complete in {time.time() - start:.1f}s. Best validation loss: {best_val_loss:.4f}')\n\n\nif __name__ == '__main__':\n    main()\n"
+  },
+  {
+   "path": "utils.py",
+   "content": "'''Synthetic data, length-based batching, learning-rate schedule and metrics.'''\nimport math\nimport random\nfrom collections import Counter\nfrom typing import Iterator\n\nimport torch\nfrom torch.nn.utils.rnn import pad_sequence\nfrom torch.utils.data import Dataset, Sampler\n\nPAD_ID, BOS_ID, EOS_ID = 0, 1, 2\nNUM_SPECIAL = 3\n\n\ndef set_seed(seed: int = 42) -> None:\n    '''Seed all random number generators used here.'''\n    random.seed(seed)\n    torch.manual_seed(seed)\n    torch.cuda.manual_seed_all(seed)\n    torch.backends.cudnn.deterministic = True\n    torch.backends.cudnn.benchmark = False\n\n\nclass SyntheticTranslationDataset(Dataset):\n    '''SYNTHETIC stand-in for WMT 2014. This is not real language data.\n\n    Each source token is 'translated' by a fixed secret permutation of the\n    vocabulary, keeping word order. The model has to learn the dictionary and\n    use position information and encoder-decoder attention to align tokens.\n    '''\n\n    def __init__(\n        self,\n        num_samples: int,\n        vocab_size: int,\n        min_len: int,\n        max_len: int,\n        seed: int,\n        mapping_seed: int = 1234,\n    ) -> None:\n        num_words = vocab_size - NUM_SPECIAL\n        mapping_gen = torch.Generator().manual_seed(mapping_seed)\n        mapping = torch.randperm(num_words, generator=mapping_gen) + NUM_SPECIAL\n        gen = torch.Generator().manual_seed(seed)\n        self.samples: list[tuple[torch.Tensor, torch.Tensor]] = []\n        for _ in range(num_samples):\n            length = int(torch.randint(min_len, max_len + 1, (1,), generator=gen))\n            words = torch.randint(NUM_SPECIAL, vocab_size, (length,), generator=gen)\n            self.samples.append((words, mapping[words - NUM_SPECIAL]))\n\n    def __len__(self) -> int:\n        return len(self.samples)\n\n    def __getitem__(self, idx: int) -> tuple[torch.Tensor, torch.Tensor]:\n        return self.samples[idx]\n\n    def lengths(self) -> list[int]:\n        '''Padded length needed per sample (words plus BOS or EOS).'''\n        return [len(src) + 1 for src, _ in self.samples]\n\n\nclass TokenBatchSampler(Sampler):\n    '''Batch sentences of similar length, limited by padded token count (Section 5.1).'''\n\n    def __init__(self, lengths: list[int], max_tokens: int, shuffle: bool, seed: int = 42) -> None:\n        self.shuffle = shuffle\n        self.rng = random.Random(seed)\n        order = list(range(len(lengths)))\n        if shuffle:\n            self.rng.shuffle(order)\n        order.sort(key=lambda i: lengths[i])  # stable, so ties stay shuffled\n        self.batches: list[list[int]] = []\n        batch: list[int] = []\n        for idx in order:\n            # lengths are ascending, so lengths[idx] is the padded width\n            if batch and (len(batch) + 1) * lengths[idx] > max_tokens:\n                self.batches.append(batch)\n                batch = []\n            batch.append(idx)\n        if batch:\n            self.batches.append(batch)\n\n    def __iter__(self) -> Iterator[list[int]]:\n        if self.shuffle:\n            self.rng.shuffle(self.batches)\n        return iter(self.batches)\n\n    def __len__(self) -> int:\n        return len(self.batches)\n\n\ndef collate_fn(\n    batch: list[tuple[torch.Tensor, torch.Tensor]],\n) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:\n    '''Build (src, decoder input, decoder target), each (B, L) and right padded.'''\n    bos, eos = torch.tensor([BOS_ID]), torch.tensor([EOS_ID])\n    src = pad_sequence([torch.cat([s, eos]) for s, _ in batch], batch_first=True, padding_value=PAD_ID)\n    tgt_in = pad_sequence([torch.cat([bos, t]) for _, t in batch], batch_first=True, padding_value=PAD_ID)\n    tgt_out = pad_sequence([torch.cat([t, eos]) for _, t in batch], batch_first=True, padding_value=PAD_ID)\n    return src, tgt_in, tgt_out\n\n\ndef noam_lr(step: int, d_model: int, warmup_steps: int) -> float:\n    '''Eq. 3: d_model^-0.5 * min(step^-0.5, step * warmup^-1.5).'''\n    step = max(step, 1)\n    return d_model ** -0.5 * min(step ** -0.5, step * warmup_steps ** -1.5)\n\n\ndef trim_at_eos(tokens: list[int]) -> list[int]:\n    '''Drop EOS and everything after it.'''\n    return tokens[:tokens.index(EOS_ID)] if EOS_ID in tokens else tokens\n\n\ndef corpus_bleu(hypotheses: list[list[int]], references: list[list[int]], max_n: int = 4) -> float:\n    '''Unsmoothed corpus BLEU (0-100) on token ids, one reference per sentence.'''\n    matches = [0] * max_n\n    totals = [0] * max_n\n    for hyp, ref in zip(hypotheses, references):\n        for n in range(1, max_n + 1):\n            hyp_grams = Counter(tuple(hyp[i:i + n]) for i in range(len(hyp) - n + 1))\n            ref_grams = Counter(tuple(ref[i:i + n]) for i in range(len(ref) - n + 1))\n            matches[n - 1] += sum((hyp_grams & ref_grams).values())\n            totals[n - 1] += sum(hyp_grams.values())\n    if min(matches) == 0:\n        return 0.0\n    log_precision = sum(math.log(m / t) for m, t in zip(matches, totals)) / max_n\n    hyp_len = sum(len(h) for h in hypotheses)\n    ref_len = sum(len(r) for r in references)\n    brevity = min(0.0, 1.0 - ref_len / hyp_len)\n    return 100.0 * math.exp(brevity + log_precision)\n"
+  },
+  {
+   "path": "requirements.txt",
+   "content": "torch>=2.1\n"
+  }
+ ],
+ "fromTemplate": false,
+ "test": {
+  "ran": true,
+  "passed": true,
+  "attempts": 1,
+  "entry": "train.py",
+  "output": "NOTE: training on SYNTHETIC data (token-substitution translation), not WMT 2014.\nConfig: demo | Device: cpu\nParameters: 167,936\nEpoch 1/3 | step 95 | Train Loss: 2.9176 Acc: 22.01% | Val Loss: 2.0022 Acc: 45.52%\n  -> Saved best model (val_loss=2.0022)\nEpoch 2/3 | step 190 | Train Loss: 1.8581 Acc: 56.02% | Val Loss: 1.1670 Acc: 81.45%\n  -> Saved best model (val_loss=1.1670)\nEpoch 3/3 | step 285 | Train Loss: 1.2036 Acc: 81.99% | Val Loss: 1.0910 Acc: 86.61%\n  -> Saved best model (val_loss=1.0910)\nGreedy decoding on synthetic validation data: BLEU 73.08 | exact match 45.0%\nTraining complete in 20.6s. Best validation loss: 1.0910\n",
+  "failures": []
+ },
+ "errors": []
+}

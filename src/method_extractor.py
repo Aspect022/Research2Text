@@ -4,22 +4,38 @@ from typing import List
 from schemas import MethodStruct
 
 
-SECTION_HEADERS = [
-    r"^\s*methods?\b",
-    r"^\s*methodolog(y|ies)\b",
-    r"^\s*materials? and methods\b",
-]
+# A numbered heading, such as "3 Model Architecture" or "3.2\\nAttention", on one or two lines.
+_HEADING = re.compile(r"(?m)^[ \t]*(\d{1,2})((?:\.\d{1,2})*)\.?[ \t]*\n?[ \t]*([A-Z][^\n]{2,80})$")
+_PLAIN_HEADING = re.compile(r"(?mi)^[ \t]*(methods?|methodolog(?:y|ies)|materials? and methods)\b[^\n]{0,40}$")
+_METHOD_TITLE = re.compile(
+    r"method|approach|model|architecture|training|proposed|framework|implementation|materials|system design",
+    re.I,
+)
 
 
 def find_method_sections(text: str) -> List[str]:
-    # naive heuristic: split by headings and select method-like sections
-    chunks = re.split(r"\n\s*\n", text)
-    method_like: List[str] = []
-    for block in chunks:
-        head = block.strip().splitlines()[0].lower() if block.strip().splitlines() else ""
-        if any(re.match(pat, head) for pat in SECTION_HEADERS):
-            method_like.append(block.strip())
-    return method_like
+    """Return the sections that describe the method, without the reference list."""
+    references = list(re.finditer(r"(?mi)^[ \t]*(?:references|bibliography)[ \t]*$", text))
+    body = text[: references[-1].start()] if references else text
+
+    # Keep headings whose numbers go up one at a time, so table rows are not mistaken for headings.
+    headings = []
+    expected = 1
+    for match in _HEADING.finditer(body):
+        if not match.group(2) and int(match.group(1)) == expected:
+            headings.append((match.start(), match.group(3)))
+            expected += 1
+
+    sections: List[str] = []
+    for i, (start, title) in enumerate(headings):
+        end = headings[i + 1][0] if i + 1 < len(headings) else len(body)
+        if _METHOD_TITLE.search(title):
+            sections.append(body[start:end].strip())
+    if sections:
+        return sections
+
+    plain = _PLAIN_HEADING.search(body)
+    return [body[plain.start():].strip()] if plain else []
 
 
 def extract_method_entities(method_text: str) -> MethodStruct:

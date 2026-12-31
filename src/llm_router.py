@@ -37,7 +37,8 @@ logger = logging.getLogger(__name__)
 
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama").lower()
 CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "haiku")
-CLAUDE_TIMEOUT_SECONDS = 300
+CLAUDE_CODER_MODEL = os.getenv("CLAUDE_CODER_MODEL", CLAUDE_MODEL)
+CLAUDE_TIMEOUT_SECONDS = 420
 
 
 class LLMRouter:
@@ -205,6 +206,7 @@ class LLMRouter:
         """Ask the local Claude Code CLI, which uses the signed-in account."""
         system = "\n\n".join(m["content"] for m in messages if m.get("role") == "system")
         prompt = "\n\n".join(m["content"] for m in messages if m.get("role") != "system")
+        model = CLAUDE_CODER_MODEL if role == "coder" else CLAUDE_MODEL
         start = time.time()
         with tempfile.TemporaryDirectory() as workdir:
             # A file, because the coding rules are too long for a Windows command line.
@@ -215,7 +217,7 @@ class LLMRouter:
                 result = subprocess.run(
                     [
                         shutil.which("claude") or "claude",
-                        "-p", "--model", CLAUDE_MODEL, "--tools", "",
+                        "-p", "--model", model, "--tools", "",
                         "--no-session-persistence", "--strict-mcp-config",
                         "--disable-slash-commands",
                         "--system-prompt-file", system_file,
@@ -227,7 +229,7 @@ class LLMRouter:
                 logger.error(f"LLM [{role}:claude] call failed: {exc}")
                 return ""
         logger.info(
-            f"LLM [{role}:claude-{CLAUDE_MODEL}] responded in {time.time() - start:.1f}s "
+            f"LLM [{role}:claude-{model}] responded in {time.time() - start:.1f}s "
             f"({len(result.stdout)} chars)"
         )
         return result.stdout.strip()

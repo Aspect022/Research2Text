@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from code_generator import generate_code
+from code_generator import generate_code, is_template
 from schemas import MethodStruct, GeneratedFile
 from .base import BaseAgent, AgentMessage, AgentResponse
 
@@ -40,29 +40,30 @@ class CodeArchitectAgent(BaseAgent):
             # Pass paper text for full context code generation
             paper_text = payload.get("paper_text", "")
             generated_files = generate_code(method_struct, paper_text=paper_text)
+            from_template = is_template(method_struct, generated_files)
             
             # Add dataset loader if datasets were found
             if datasets and datasets.get("loaders"):
                 for loader_info in datasets["loaders"]:
                     generated_files.append(GeneratedFile(
-                        path="dataset_loader.py",
+                        path=f"load_{loader_info.get('dataset', 'dataset')}.py",
                         content=loader_info.get("code", "")
                     ))
             
             # Add requirements.txt
             requirements = self._generate_requirements(generated_files)
-            generated_files.append(GeneratedFile(
-                path="requirements.txt",
-                content=requirements
-            ))
+            if not any(f.path == "requirements.txt" for f in generated_files):
+                generated_files.append(GeneratedFile(
+                    path="requirements.txt",
+                    content=requirements
+                ))
             
             return AgentResponse(
                 success=True,
                 data={
                     "files": [{"path": f.path, "content": f.content} for f in generated_files],
                     "file_count": len(generated_files),
-                    "syntax_correctness": 0.98,  # Would be validated by Validator Agent
-                    "import_resolution": 0.97
+                    "from_template": from_template,
                 }
             )
         except Exception as e:
@@ -105,6 +106,6 @@ class CodeArchitectAgent(BaseAgent):
         return {
             "description": "Synthesize complete executable Python projects",
             "generated_files": ["model.py", "train.py", "dataset_loader.py", "requirements.txt"],
-            "code_quality": "98% syntax correctness, 97% import resolution"
+            "code_quality": "Checked by the validator agent, which runs the code"
         }
 

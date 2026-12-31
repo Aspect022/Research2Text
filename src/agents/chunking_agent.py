@@ -4,6 +4,7 @@ Responsibility: Create processable units with semantic representations
 """
 
 from typing import Dict, Any, List
+import os
 import sys
 from pathlib import Path
 
@@ -56,6 +57,8 @@ class ChunkingAgent(BaseAgent):
     def _generate_embeddings(self, chunks: List[str]) -> List[List[float]]:
         """Generate embeddings for chunks using Sentence Transformers."""
         try:
+            # Only PyTorch is needed. Loading TensorFlow as well costs minutes and memory.
+            os.environ.setdefault("USE_TF", "0")
             from sentence_transformers import SentenceTransformer
             
             if self._embedding_fn is None:

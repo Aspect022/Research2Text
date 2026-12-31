@@ -1,0 +1,5 @@
+[
+  { "id": "transformer", "name": "Attention Is All You Need", "note": "Transformer, 2017" },
+  { "id": "vit", "name": "An Image is Worth 16x16 Words", "note": "Vision Transformer, 2020" },
+  { "id": "vae", "name": "Auto-Encoding Variational Bayes", "note": "VAE, 2013" }
+]

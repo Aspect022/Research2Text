@@ -20,6 +20,11 @@ ollama>=0.3.0
 # ─── UI (Phase 5: Streamlit Overhaul) ────────────
 streamlit>=1.36.0
 
+# ─── Website API (src/api.py) ────────────────────
+fastapi>=0.110.0
+uvicorn>=0.29.0
+python-multipart>=0.0.9
+
 # ─── Phase 2: Perception Layer ───────────────────
 # PyMuPDF is already listed above (pymupdf)
 pytesseract>=0.3.10

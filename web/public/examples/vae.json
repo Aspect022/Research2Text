@@ -1,0 +1,374 @@
+{
+ "paper": {
+  "title": "Auto-Encoding Variational Bayes",
+  "authors": "Kingma and Welling",
+  "year": "2013",
+  "url": "https://arxiv.org/abs/1312.6114"
+ },
+ "steps": [
+  {
+   "id": "ingest",
+   "label": "Read the PDF",
+   "state": "done",
+   "seconds": 0.2
+  },
+  {
+   "id": "vision",
+   "label": "Look at figures and tables",
+   "state": "done",
+   "seconds": 0.0
+  },
+  {
+   "id": "chunking",
+   "label": "Split the text",
+   "state": "done",
+   "seconds": 27.84
+  },
+  {
+   "id": "method_extractor",
+   "label": "Find the method",
+   "state": "done",
+   "seconds": 13.71
+  },
+  {
+   "id": "equation",
+   "label": "Read the equations",
+   "state": "done",
+   "seconds": 0.01
+  },
+  {
+   "id": "dataset_loader",
+   "label": "Match the datasets",
+   "state": "done",
+   "seconds": 0.0
+  },
+  {
+   "id": "code_architect",
+   "label": "Write the code",
+   "state": "done",
+   "seconds": 45.99
+  },
+  {
+   "id": "graph_builder",
+   "label": "Map what was found",
+   "state": "done",
+   "seconds": 0.0
+  },
+  {
+   "id": "validator",
+   "label": "Run and repair the code",
+   "state": "done",
+   "seconds": 13.99
+  }
+ ],
+ "read": {
+  "characters": 41458,
+  "images": 6,
+  "tables": 0,
+  "chunks": 11
+ },
+ "method": {
+  "algorithm_name": "Auto-Encoding Variational Bayes (AEVB), with the Stochastic Gradient Variational Bayes (SGVB) estimator",
+  "equations": [
+   "log p_θ(x(i)) = D_KL(q_φ(z|x(i)) || p_θ(z|x(i))) + L(θ, φ; x(i))",
+   "log p_θ(x(i)) ≥ L(θ, φ; x(i)) = E_qφ(z|x)[−log q_φ(z|x) + log p_θ(x, z)]",
+   "L(θ, φ; x(i)) = −D_KL(q_φ(z|x(i)) || p_θ(z)) + E_qφ(z|x(i))[log p_θ(x(i)|z)]",
+   "z̃ = g_φ(ε, x), with ε ∼ p(ε)",
+   "E_qφ(z|x(i))[f(z)] ≃ (1/L) Σ_{l=1}^{L} f(g_φ(ε(l), x(i))), ε(l) ∼ p(ε)",
+   "L̃_A(θ, φ; x(i)) = (1/L) Σ_{l=1}^{L} [log p_θ(x(i), z(i,l)) − log q_φ(z(i,l)|x(i))], z(i,l) = g_φ(ε(i,l), x(i))",
+   "L̃_B(θ, φ; x(i)) = −D_KL(q_φ(z|x(i)) || p_θ(z)) + (1/L) Σ_{l=1}^{L} log p_θ(x(i)|z(i,l)), z(i,l) = g_φ(ε(i,l), x(i))",
+   "L(θ, φ; X) ≃ L̃_M(θ, φ; X_M) = (N/M) Σ_{i=1}^{M} L̃(θ, φ; x(i))"
+  ],
+  "datasets": [],
+  "training": {
+   "optimizer": "SGD or Adagrad [DHS10] (stochastic optimization methods; no specific choice stated)",
+   "loss": "Negative variational lower bound L(θ, φ; x(i)), estimated by the SGVB estimators L̃_A (eq. 6) or L̃_B (eq. 7) on minibatches (eq. 8)",
+   "epochs": null,
+   "learning_rate": null,
+   "batch_size": 100
+  },
+  "inputs": {},
+  "outputs": {},
+  "inputs_description": "Dataset X = {x(i)}, i=1..N, of N i.i.d. samples of a continuous or discrete variable x; minibatches X_M of M datapoints; auxiliary noise ε from p(ε)",
+  "outputs_description": "Approximate ML or MAP estimates of parameters θ; approximate posterior q_φ(z|x) over latent variables z; approximate marginal likelihood lower bound L(θ, φ; x); samples of x for generation, denoising, inpainting, and super-resolution",
+  "references": [
+   "[BJP12]",
+   "[Dev86]",
+   "[DHS10]"
+  ],
+  "architecture": {
+   "layer_types": [],
+   "input_shape": null,
+   "output_shape": null,
+   "num_classes": null,
+   "hidden_dims": [],
+   "attention_type": null,
+   "preprocessing": [],
+   "key_components": [
+    "Probabilistic encoder q_φ(z|x) approximating the intractable posterior p_θ(z|x)",
+    "Probabilistic decoder p_θ(x|z)",
+    "Prior p_θ(z)",
+    "Reparameterization trick z = g_φ(ε, x) with ε ∼ p(ε)",
+    "Minibatch SGVB estimator with L = 1 samples per datapoint and M = 100 minibatch size in experiments"
+   ]
+  },
+  "paper_summary": "Proposes a stochastic gradient variational Bayes method for directed graphical models with continuous latent variables and an i.i.d. dataset. It maximizes a variational lower bound on the marginal likelihood using a recognition model q_φ(z|x) (probabilistic encoder) jointly with a generative model p_θ(x|z) (probabilistic decoder). A reparameterization trick makes the lower bound differentiable with respect to φ, yielding minibatch-based estimators that work when the marginal likelihood and posterior are intractable and when the dataset is large."
+ },
+ "confidence": {
+  "algorithm_name": {
+   "score": 0.85,
+   "source": "explicit",
+   "evidence": "Most words found (12/12)"
+  },
+  "training.optimizer": {
+   "score": 0.3,
+   "source": "inferred",
+   "evidence": "Value 'SGD or Adagrad [DHS10] (stochastic optimization methods; no specific choice stated)' not found in text"
+  },
+  "training.loss": {
+   "score": 0.3,
+   "source": "inferred",
+   "evidence": "Value 'Negative variational lower bound L(θ, φ; x(i)), estimated by the SGVB estimators L̃_A (eq. 6) or L̃_B (eq. 7) on minibatches (eq. 8)' not found in text"
+  },
+  "training.batch_size": {
+   "score": 1.0,
+   "source": "explicit",
+   "evidence": "Value '100' found directly in text"
+  },
+  "equations": {
+   "score": 0.4125,
+   "source": "inferred",
+   "evidence": "Found 0/8 equations in text"
+  }
+ },
+ "equations": [
+  {
+   "text": "E_qφ(z|x(i))[f(z)] ≃ (1/L) Σ_{l=1}^{L} f(g_φ(ε(l), x(i))), ε(l) ∼ p(ε)",
+   "sympy": null
+  },
+  {
+   "text": "log p_θ(x(i)) ≥ L(θ, φ; x(i)) = E_qφ(z|x)[−log q_φ(z|x) + log p_θ(x, z)]",
+   "sympy": null
+  },
+  {
+   "text": "L̃_A(θ, φ; x(i)) = (1/L) Σ_{l=1}^{L} [log p_θ(x(i), z(i,l)) − log q_φ(z(i,l)|x(i))], z(i,l) = g_φ(ε(i,l), x(i))",
+   "sympy": null
+  },
+  {
+   "text": "log p_θ(x(i)) = D_KL(q_φ(z|x(i)) || p_θ(z|x(i))) + L(θ, φ; x(i))",
+   "sympy": null
+  },
+  {
+   "text": "L̃_B(θ, φ; x(i)) = −D_KL(q_φ(z|x(i)) || p_θ(z)) + (1/L) Σ_{l=1}^{L} log p_θ(x(i)|z(i,l)), z(i,l) = g_φ(ε(i,l), x(i))",
+   "sympy": null
+  },
+  {
+   "text": "z̃ = g_φ(ε, x), with ε ∼ p(ε)",
+   "sympy": null
+  },
+  {
+   "text": "L(θ, φ; x(i)) = −D_KL(q_φ(z|x(i)) || p_θ(z)) + E_qφ(z|x(i))[log p_θ(x(i)|z)]",
+   "sympy": null
+  },
+  {
+   "text": "L(θ, φ; X) ≃ L̃_M(θ, φ; X_M) = (N/M) Σ_{i=1}^{M} L̃(θ, φ; x(i))",
+   "sympy": null
+  }
+ ],
+ "graph": {
+  "nodes": [
+   {
+    "id": "paper_vae",
+    "type": "Paper",
+    "label": "vae",
+    "properties": {}
+   },
+   {
+    "id": "algorithm_vae",
+    "type": "Algorithm",
+    "label": "Auto-Encoding Variational Bayes (AEVB), with the Stochastic Gradient Variational Bayes (SGVB) estimator",
+    "properties": {}
+   },
+   {
+    "id": "equation_vae_0",
+    "type": "Equation",
+    "label": "E_qφ(z|x(i))[f(z)] ≃ (1/L) Σ_{l=1}^{L} f(g_φ(ε(l), x(i))), ε(l) ∼ p(ε)",
+    "properties": {
+     "sympy": null,
+     "pytorch": null
+    }
+   },
+   {
+    "id": "equation_vae_1",
+    "type": "Equation",
+    "label": "log p_θ(x(i)) ≥ L(θ, φ; x(i)) = E_qφ(z|x)[−log q_φ(z|x) + log p_θ(x, z)]",
+    "properties": {
+     "sympy": null,
+     "pytorch": null
+    }
+   },
+   {
+    "id": "equation_vae_2",
+    "type": "Equation",
+    "label": "L̃_A(θ, φ; x(i)) = (1/L) Σ_{l=1}^{L} [log p_θ(x(i), z(i,l)) − log q_φ(z(i,l)|x(i))], z(i,l) = g_φ(ε(i,l), x(i))",
+    "properties": {
+     "sympy": null,
+     "pytorch": null
+    }
+   },
+   {
+    "id": "equation_vae_3",
+    "type": "Equation",
+    "label": "log p_θ(x(i)) = D_KL(q_φ(z|x(i)) || p_θ(z|x(i))) + L(θ, φ; x(i))",
+    "properties": {
+     "sympy": null,
+     "pytorch": null
+    }
+   },
+   {
+    "id": "equation_vae_4",
+    "type": "Equation",
+    "label": "L̃_B(θ, φ; x(i)) = −D_KL(q_φ(z|x(i)) || p_θ(z)) + (1/L) Σ_{l=1}^{L} log p_θ(x(i)|z(i,l)), z(i,l) = g_φ(ε(i,l), x(i))",
+    "properties": {
+     "sympy": null,
+     "pytorch": null
+    }
+   },
+   {
+    "id": "equation_vae_5",
+    "type": "Equation",
+    "label": "z̃ = g_φ(ε, x), with ε ∼ p(ε)",
+    "properties": {
+     "sympy": null,
+     "pytorch": null
+    }
+   },
+   {
+    "id": "equation_vae_6",
+    "type": "Equation",
+    "label": "L(θ, φ; x(i)) = −D_KL(q_φ(z|x(i)) || p_θ(z)) + E_qφ(z|x(i))[log p_θ(x(i)|z)]",
+    "properties": {
+     "sympy": null,
+     "pytorch": null
+    }
+   },
+   {
+    "id": "equation_vae_7",
+    "type": "Equation",
+    "label": "L(θ, φ; X) ≃ L̃_M(θ, φ; X_M) = (N/M) Σ_{i=1}^{M} L̃(θ, φ; x(i))",
+    "properties": {
+     "sympy": null,
+     "pytorch": null
+    }
+   },
+   {
+    "id": "citation_vae_[BJP12]",
+    "type": "Citation",
+    "label": "[BJP12]",
+    "properties": {}
+   },
+   {
+    "id": "citation_vae_[Dev86]",
+    "type": "Citation",
+    "label": "[Dev86]",
+    "properties": {}
+   },
+   {
+    "id": "citation_vae_[DHS10]",
+    "type": "Citation",
+    "label": "[DHS10]",
+    "properties": {}
+   }
+  ],
+  "edges": [
+   {
+    "source": "paper_vae",
+    "target": "algorithm_vae",
+    "type": "contains"
+   },
+   {
+    "source": "paper_vae",
+    "target": "equation_vae_0",
+    "type": "contains"
+   },
+   {
+    "source": "paper_vae",
+    "target": "equation_vae_1",
+    "type": "contains"
+   },
+   {
+    "source": "paper_vae",
+    "target": "equation_vae_2",
+    "type": "contains"
+   },
+   {
+    "source": "paper_vae",
+    "target": "equation_vae_3",
+    "type": "contains"
+   },
+   {
+    "source": "paper_vae",
+    "target": "equation_vae_4",
+    "type": "contains"
+   },
+   {
+    "source": "paper_vae",
+    "target": "equation_vae_5",
+    "type": "contains"
+   },
+   {
+    "source": "paper_vae",
+    "target": "equation_vae_6",
+    "type": "contains"
+   },
+   {
+    "source": "paper_vae",
+    "target": "equation_vae_7",
+    "type": "contains"
+   },
+   {
+    "source": "paper_vae",
+    "target": "citation_vae_[BJP12]",
+    "type": "cites"
+   },
+   {
+    "source": "paper_vae",
+    "target": "citation_vae_[Dev86]",
+    "type": "cites"
+   },
+   {
+    "source": "paper_vae",
+    "target": "citation_vae_[DHS10]",
+    "type": "cites"
+   }
+  ]
+ },
+ "files": [
+  {
+   "path": "model.py",
+   "content": "'''Variational auto-encoder trained with the SGVB estimator (AEVB, Kingma and Welling).\n\nThe method section fixes the objective and the reparameterization trick but not the\nnetwork layers. ASSUMPTION: one-hidden-layer tanh MLPs, a diagonal Gaussian\nq_phi(z|x), a standard normal prior p(z) and a Bernoulli decoder p_theta(x|z).\n'''\nimport math\nfrom typing import Optional, Tuple\n\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\n\nclass GaussianEncoder(nn.Module):\n    '''Probabilistic encoder q_phi(z|x) = N(z; mu(x), diag(sigma^2(x))).'''\n\n    def __init__(self, input_dim: int, hidden_dim: int, latent_dim: int) -> None:\n        super().__init__()\n        self.hidden = nn.Linear(input_dim, hidden_dim)\n        self.mu = nn.Linear(hidden_dim, latent_dim)\n        self.logvar = nn.Linear(hidden_dim, latent_dim)\n\n    def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:\n        '''Return the mean and log-variance of q_phi(z|x).'''\n        h = torch.tanh(self.hidden(x))  # (M, D) -> (M, H)\n        return self.mu(h), self.logvar(h)  # (M, J), (M, J)\n\n\nclass BernoulliDecoder(nn.Module):\n    '''Probabilistic decoder p_theta(x|z), returning Bernoulli logits.'''\n\n    def __init__(self, latent_dim: int, hidden_dim: int, output_dim: int) -> None:\n        super().__init__()\n        self.hidden = nn.Linear(latent_dim, hidden_dim)\n        self.out = nn.Linear(hidden_dim, output_dim)\n\n    def forward(self, z: torch.Tensor) -> torch.Tensor:\n        '''Map latent codes to logits.'''\n        h = torch.tanh(self.hidden(z))  # (L, M, J) -> (L, M, H)\n        return self.out(h)  # (L, M, H) -> (L, M, D)\n\n\nclass VAE(nn.Module):\n    '''Encoder and decoder trained jointly on the variational lower bound.'''\n\n    def __init__(self, input_dim: int, hidden_dim: int, latent_dim: int) -> None:\n        super().__init__()\n        self.latent_dim = latent_dim\n        self.encoder = GaussianEncoder(input_dim, hidden_dim, latent_dim)\n        self.decoder = BernoulliDecoder(latent_dim, hidden_dim, input_dim)\n        self.apply(self._init_weights)\n\n    @staticmethod\n    def _init_weights(module: nn.Module) -> None:\n        '''Small Gaussian initialization (ASSUMPTION: std 0.01).'''\n        if isinstance(module, nn.Linear):\n            nn.init.normal_(module.weight, mean=0.0, std=0.01)\n            nn.init.zeros_(module.bias)\n\n    @staticmethod\n    def reparameterize(mu: torch.Tensor, logvar: torch.Tensor, eps: torch.Tensor) -> torch.Tensor:\n        '''z = g_phi(eps, x) = mu + sigma * eps, with eps ~ N(0, I) (eq. 4).'''\n        return mu.unsqueeze(0) + torch.exp(0.5 * logvar).unsqueeze(0) * eps  # (L, M, J)\n\n    def forward(\n        self, x: torch.Tensor, num_samples: int = 1, eps: Optional[torch.Tensor] = None\n    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:\n        '''Encode, sample L latent codes per datapoint, and decode.\n\n        Returns logits (L, M, D), mu (M, J), logvar (M, J) and z (L, M, J).\n        '''\n        mu, logvar = self.encoder(x)  # (M, D) -> (M, J), (M, J)\n        if eps is None:\n            eps = torch.randn(num_samples, *mu.shape, device=x.device, dtype=x.dtype)\n        z = self.reparameterize(mu, logvar, eps)  # (L, M, J)\n        logits = self.decoder(z)  # (L, M, J) -> (L, M, D)\n        return logits, mu, logvar, z\n\n\ndef log_likelihood(x: torch.Tensor, logits: torch.Tensor) -> torch.Tensor:\n    '''Bernoulli log p_theta(x|z), summed over data dimensions. Returns (L, M).'''\n    target = x.unsqueeze(0).expand_as(logits)  # (M, D) -> (L, M, D)\n    return -F.binary_cross_entropy_with_logits(logits, target, reduction='none').sum(dim=-1)\n\n\ndef kl_to_prior(mu: torch.Tensor, logvar: torch.Tensor) -> torch.Tensor:\n    '''Analytic D_KL(q_phi(z|x) || N(0, I)) for a diagonal Gaussian. Returns (M,).'''\n    return 0.5 * (mu.pow(2) + logvar.exp() - 1.0 - logvar).sum(dim=-1)\n\n\ndef elbo_a(\n    x: torch.Tensor, logits: torch.Tensor, mu: torch.Tensor, logvar: torch.Tensor, z: torch.Tensor\n) -> torch.Tensor:\n    '''Generic SGVB estimator L^A (eq. 6), one value per datapoint: (M,).'''\n    log_2pi = math.log(2.0 * math.pi)\n    log_prior = -0.5 * (log_2pi + z.pow(2)).sum(dim=-1)  # (L, M)\n    standardized = (z - mu.unsqueeze(0)) * torch.exp(-0.5 * logvar).unsqueeze(0)\n    log_q = -0.5 * (log_2pi + logvar.unsqueeze(0) + standardized.pow(2)).sum(dim=-1)  # (L, M)\n    return (log_likelihood(x, logits) + log_prior - log_q).mean(dim=0)\n\n\ndef elbo_b(\n    x: torch.Tensor, logits: torch.Tensor, mu: torch.Tensor, logvar: torch.Tensor\n) -> torch.Tensor:\n    '''SGVB estimator L^B (eq. 7) with analytic KL, one value per datapoint: (M,).'''\n    return log_likelihood(x, logits).mean(dim=0) - kl_to_prior(mu, logvar)\n\n\ndef minibatch_elbo(per_datapoint: torch.Tensor, dataset_size: int) -> torch.Tensor:\n    '''Full-dataset lower bound estimate (eq. 8): (N / M) * sum of L~(x_i).'''\n    return dataset_size / per_datapoint.numel() * per_datapoint.sum()\n"
+  },
+  {
+   "path": "train.py",
+   "content": "'''Train a VAE with minibatch AEVB (Algorithm 1) on SYNTHETIC data.\n\nUsage:\n    python train.py                  # small demo config, 3 epochs\n    python train.py --config paper   # paper-scale config\n    python train.py --estimator a    # generic estimator (eq. 6)\n\nThis code was written without being executed, so the run time is not measured.\n'''\nimport argparse\nfrom typing import Optional, Tuple\n\nimport torch\nfrom torch.utils.data import DataLoader\n\nfrom model import VAE, elbo_a, elbo_b, kl_to_prior, minibatch_elbo\nfrom utils import (\n    DEMO_CONFIG, PAPER_CONFIG, Config, get_loaders, independent_bernoulli_nll, set_seed,\n)\n\n\ndef run_epoch(\n    model: VAE,\n    loader: DataLoader,\n    config: Config,\n    estimator: str,\n    device: torch.device,\n    optimizer: Optional[torch.optim.Optimizer] = None,\n) -> Tuple[float, float]:\n    '''Run one pass. Trains if an optimizer is given, otherwise evaluates.\n\n    Returns (negative lower bound, KL), both in nats per datapoint.\n    '''\n    training = optimizer is not None\n    model.train(training)\n    dataset_size = len(loader.dataset)\n    total_loss, total_kl, count = 0.0, 0.0, 0\n    with torch.set_grad_enabled(training):\n        for (x,) in loader:\n            x = x.to(device)  # (M, D)\n            logits, mu, logvar, z = model(x, config.num_samples)\n            if estimator == 'a':\n                bound = elbo_a(x, logits, mu, logvar, z)  # (M,)\n            else:\n                bound = elbo_b(x, logits, mu, logvar)  # (M,)\n            # Eq. 8 divided by N, so the step size does not depend on dataset size.\n            loss = -minibatch_elbo(bound, dataset_size) / dataset_size\n            if training:\n                optimizer.zero_grad()\n                loss.backward()\n                torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=config.grad_clip)\n                optimizer.step()\n            batch = x.size(0)\n            total_loss += loss.item() * batch\n            total_kl += kl_to_prior(mu, logvar).sum().item()\n            count += batch\n    return total_loss / count, total_kl / count\n\n\ndef main() -> None:\n    '''Parse arguments, train, validate and checkpoint the best model.'''\n    parser = argparse.ArgumentParser(description='AEVB on synthetic data')\n    parser.add_argument('--config', choices=['demo', 'paper'], default='demo')\n    parser.add_argument('--estimator', choices=['a', 'b'], default='b')\n    args = parser.parse_args()\n    config = DEMO_CONFIG if args.config == 'demo' else PAPER_CONFIG\n\n    set_seed(42)\n    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')\n    train_loader, val_loader = get_loaders(config, seed=42)\n    print('Data: SYNTHETIC binary data from a random latent-variable model')\n    print(f'Config: {args.config} | estimator: L^{args.estimator.upper()} | device: {device}')\n\n    baseline = independent_bernoulli_nll(\n        train_loader.dataset.tensors[0], val_loader.dataset.tensors[0]\n    )\n    print(f'Baseline (no latent variables) val NLL: {baseline:.3f} nats')\n\n    model = VAE(config.input_dim, config.hidden_dim, config.latent_dim).to(device)\n    optimizer = torch.optim.Adagrad(\n        model.parameters(), lr=config.lr, weight_decay=config.weight_decay\n    )\n\n    best_val = float('inf')\n    for epoch in range(1, config.epochs + 1):\n        train_loss, train_kl = run_epoch(\n            model, train_loader, config, args.estimator, device, optimizer\n        )\n        val_loss, val_kl = run_epoch(model, val_loader, config, args.estimator, device)\n        print(\n            f'Epoch {epoch}/{config.epochs} | '\n            f'Train loss (-ELBO): {train_loss:.3f} KL: {train_kl:.3f} | '\n            f'Val loss (-ELBO): {val_loss:.3f} KL: {val_kl:.3f}'\n        )\n        if val_loss < best_val:\n            best_val = val_loss\n            torch.save(model.state_dict(), 'best_model.pth')\n            print(f'  -> Saved best model (val_loss={val_loss:.3f})')\n\n    print(f'Training complete. Best validation loss: {best_val:.3f} nats per datapoint')\n\n\nif __name__ == '__main__':\n    main()\n"
+  },
+  {
+   "path": "utils.py",
+   "content": "'''Configs, seeding and synthetic data for the AEVB implementation.'''\nimport random\nfrom dataclasses import dataclass\nfrom typing import Tuple\n\nimport torch\nfrom torch.utils.data import DataLoader, TensorDataset\n\n\n@dataclass(frozen=True)\nclass Config:\n    '''Model, data and optimization settings.'''\n\n    input_dim: int\n    hidden_dim: int\n    latent_dim: int\n    num_train: int\n    num_val: int\n    batch_size: int\n    num_samples: int\n    epochs: int\n    lr: float\n    grad_clip: float\n    weight_decay: float\n\n\n# batch_size M=100 and num_samples L=1 are stated in the method section.\n# ASSUMPTIONS: Adagrad (the paper names 'SGD or Adagrad'), lr=0.001 and epochs=10\n# (task defaults), layer sizes and data sizes. weight_decay=0 gives ML estimation.\n# grad_clip is an added safeguard that is not part of the paper.\nPAPER_CONFIG = Config(\n    input_dim=784, hidden_dim=500, latent_dim=20, num_train=50000, num_val=10000,\n    batch_size=100, num_samples=1, epochs=10, lr=0.001, grad_clip=100.0, weight_decay=0.0,\n)\n\n# Same architecture at smaller sizes, with a larger step size for a short run.\nDEMO_CONFIG = Config(\n    input_dim=64, hidden_dim=64, latent_dim=8, num_train=5000, num_val=1000,\n    batch_size=100, num_samples=1, epochs=3, lr=0.02, grad_clip=100.0, weight_decay=0.0,\n)\n\n\ndef set_seed(seed: int = 42) -> None:\n    '''Seed the Python and PyTorch random number generators.'''\n    random.seed(seed)\n    torch.manual_seed(seed)\n    torch.cuda.manual_seed_all(seed)\n    torch.backends.cudnn.deterministic = True\n    torch.backends.cudnn.benchmark = False\n\n\ndef make_synthetic_data(\n    num_points: int, input_dim: int, true_latent_dim: int = 4, seed: int = 0\n) -> torch.Tensor:\n    '''Sample binary data from a hidden latent-variable process (section 2.1).\n\n    z ~ N(0, I), then x ~ Bernoulli(sigmoid(f(z))) with a fixed random MLP f.\n    Returns a float tensor of shape (num_points, input_dim).\n    '''\n    gen = torch.Generator().manual_seed(seed)\n    w1 = torch.randn(true_latent_dim, 32, generator=gen)\n    w2 = torch.randn(32, input_dim, generator=gen)\n    z = torch.randn(num_points, true_latent_dim, generator=gen)  # (N, K)\n    h = torch.tanh(z @ w1)  # (N, K) -> (N, 32)\n    logits = 4.0 * (h @ w2) / (32 ** 0.5)  # (N, 32) -> (N, D)\n    return torch.bernoulli(torch.sigmoid(logits), generator=gen)\n\n\ndef get_loaders(config: Config, seed: int = 42) -> Tuple[DataLoader, DataLoader]:\n    '''Build train and validation loaders from one synthetic generative process.'''\n    data = make_synthetic_data(config.num_train + config.num_val, config.input_dim, seed=seed)\n    train_set = TensorDataset(data[:config.num_train])\n    val_set = TensorDataset(data[config.num_train:])\n    train_loader = DataLoader(\n        train_set, batch_size=config.batch_size, shuffle=True,\n        generator=torch.Generator().manual_seed(seed),\n    )\n    val_loader = DataLoader(val_set, batch_size=config.batch_size, shuffle=False)\n    return train_loader, val_loader\n\n\ndef independent_bernoulli_nll(train_x: torch.Tensor, val_x: torch.Tensor) -> float:\n    '''Validation NLL (nats per datapoint) of a baseline with no latent variables.'''\n    p = train_x.mean(dim=0).clamp(1e-4, 1.0 - 1e-4)\n    log_p = val_x * torch.log(p) + (1.0 - val_x) * torch.log1p(-p)\n    return -log_p.sum(dim=1).mean().item()\n"
+  },
+  {
+   "path": "requirements.txt",
+   "content": "torch>=2.0\n"
+  }
+ ],
+ "fromTemplate": false,
+ "test": {
+  "ran": true,
+  "passed": true,
+  "attempts": 1,
+  "entry": "train.py",
+  "output": "Data: SYNTHETIC binary data from a random latent-variable model\nConfig: demo | estimator: L^B | device: cpu\nBaseline (no latent variables) val NLL: 44.384 nats\nEpoch 1/3 | Train loss (-ELBO): 41.147 KL: 1.222 | Val loss (-ELBO): 37.906 KL: 1.833\n  -> Saved best model (val_loss=37.906)\nEpoch 2/3 | Train loss (-ELBO): 36.095 KL: 2.606 | Val loss (-ELBO): 35.469 KL: 2.691\n  -> Saved best model (val_loss=35.469)\nEpoch 3/3 | Train loss (-ELBO): 35.450 KL: 2.642 | Val loss (-ELBO): 35.440 KL: 2.514\n  -> Saved best model (val_loss=35.440)\nTraining complete. Best validation loss: 35.440 nats per datapoint\n",
+  "failures": []
+ },
+ "errors": []
+}

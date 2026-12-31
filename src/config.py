@@ -91,7 +91,7 @@ DOCKER_CPU_LIMIT = "1"
 
 # Ingest Agent
 OLMOCR_TIMEOUT = 300           # Seconds for olmOCR CLI pipeline
-MAX_TEXT_LENGTH_FOR_LLM = 6000 # Max chars sent to LLM for extraction
+MAX_TEXT_LENGTH_FOR_LLM = 20000  # Max chars sent to LLM for extraction
 
 # Confidence scoring
 LOW_CONFIDENCE_THRESHOLD = 0.5 # Fields below this are flagged

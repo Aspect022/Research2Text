@@ -1,0 +1,371 @@
+{
+ "paper": {
+  "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+  "authors": "Dosovitskiy et al.",
+  "year": "2020",
+  "url": "https://arxiv.org/abs/2010.11929"
+ },
+ "steps": [
+  {
+   "id": "ingest",
+   "label": "Read the PDF",
+   "state": "done",
+   "seconds": 0.46
+  },
+  {
+   "id": "vision",
+   "label": "Look at figures and tables",
+   "state": "done",
+   "seconds": 0.0
+  },
+  {
+   "id": "chunking",
+   "label": "Split the text",
+   "state": "done",
+   "seconds": 31.64
+  },
+  {
+   "id": "method_extractor",
+   "label": "Find the method",
+   "state": "done",
+   "seconds": 16.42
+  },
+  {
+   "id": "equation",
+   "label": "Read the equations",
+   "state": "done",
+   "seconds": 0.01
+  },
+  {
+   "id": "dataset_loader",
+   "label": "Match the datasets",
+   "state": "done",
+   "seconds": 0.0
+  },
+  {
+   "id": "code_architect",
+   "label": "Write the code",
+   "state": "done",
+   "seconds": 61.91
+  },
+  {
+   "id": "graph_builder",
+   "label": "Map what was found",
+   "state": "done",
+   "seconds": 0.0
+  },
+  {
+   "id": "validator",
+   "label": "Run and repair the code",
+   "state": "done",
+   "seconds": 18.6
+  }
+ ],
+ "read": {
+  "characters": 67155,
+  "images": 300,
+  "tables": 0,
+  "chunks": 17
+ },
+ "method": {
+  "algorithm_name": "Vision Transformer (ViT)",
+  "equations": [
+   "Patch embedding with class token and position embeddings",
+   "Multiheaded self-attention block with residual connection, for l = 1..L",
+   "MLP block with residual connection, for l = 1..L",
+   "Image representation from the class token at the encoder output"
+  ],
+  "datasets": [],
+  "training": {
+   "optimizer": null,
+   "loss": null,
+   "epochs": null,
+   "learning_rate": null,
+   "batch_size": null
+  },
+  "inputs": {},
+  "outputs": {},
+  "inputs_description": "Image x in R^(H×W×C) split into N = HW/P^2 patches of resolution P×P; optionally CNN feature maps in the hybrid variant",
+  "outputs_description": "Image representation y = LN(z0_L), passed to a classification head (MLP with one hidden layer for pre-training; single linear layer for fine-tuning)",
+  "references": [
+   "Vaswani et al., 2017",
+   "Wang et al., 2019",
+   "Baevski & Auli, 2019",
+   "Touvron et al., 2019",
+   "Kolesnikov et al., 2020",
+   "LeCun et al., 1989",
+   "BERT (named in text; full citation not included in excerpt)",
+   "Appendix D.4 (referenced for 2D-aware position embeddings)",
+   "Appendix A (referenced for MSA details)"
+  ],
+  "architecture": {
+   "layer_types": [
+    "linear patch projection",
+    "multiheaded self-attention (MSA)",
+    "MLP block with two layers and GELU non-linearity",
+    "Layernorm (LN)",
+    "residual connections",
+    "classification head (MLP with one hidden layer at pre-training; single linear layer at fine-tuning)"
+   ],
+   "input_shape": "x in R^(H×W×C), with H×W image resolution and C channels; patches of size (P, P)",
+   "output_shape": "y = LN(z0_L), the image representation at the class token position; dimension D",
+   "num_classes": null,
+   "hidden_dims": [],
+   "attention_type": "multiheaded self-attention (MSA); number of heads not stated",
+   "preprocessing": [
+    "Reshape image into N = HW/P^2 flattened 2D patches, then map each to D dimensions with a trainable linear projection E"
+   ],
+   "key_components": [
+    "learnable class token prepended to patch embeddings (similar to BERT's [class] token)",
+    "standard learnable 1D position embeddings",
+    "Transformer encoder with alternating MSA and MLP blocks",
+    "classification head (MLP at pre-training, linear layer at fine-tuning)",
+    "zero-initialized D×K feedforward layer for fine-tuning, where K is the number of downstream classes",
+    "2D interpolation of pre-trained position embeddings for higher-resolution fine-tuning",
+    "hybrid variant using CNN feature maps as input (patches may be 1x1)"
+   ]
+  },
+  "paper_summary": "ViT applies the standard Transformer encoder, kept as close to the original Vaswani et al. (2017) design as possible, to images. The image is reshaped into a sequence of flattened 2D patches, which are linearly projected to D dimensions, prepended with a learnable class token, and combined with learnable 1D position embeddings. The encoder alternates multiheaded self-attention and MLP blocks with LayerNorm and residual connections. The class token's final state serves as the image representation for classification. The model has less image-specific inductive bias than CNNs. The excerpt also covers fine-tuning at higher resolution by interpolating the pre-trained position embeddings."
+ },
+ "confidence": {
+  "algorithm_name": {
+   "score": 1.0,
+   "source": "explicit",
+   "evidence": "...eNet, CIFAR-100, VTAB, etc.), Vision Transformer (ViT) attains excellent\nresults com..."
+  },
+  "equations": {
+   "score": 0.725,
+   "source": "inferred",
+   "evidence": "Found 2/4 equations in text"
+  },
+  "architecture.layer_types": {
+   "score": 0.8583333333333334,
+   "source": "explicit",
+   "evidence": "Found 5/6 layers in text"
+  }
+ },
+ "equations": [
+  {
+   "text": "Patch embedding with class token and position embeddings",
+   "sympy": null
+  },
+  {
+   "text": "Multiheaded self-attention block with residual connection, for l = 1..L",
+   "sympy": null
+  },
+  {
+   "text": "MLP block with residual connection, for l = 1..L",
+   "sympy": null
+  },
+  {
+   "text": "Image representation from the class token at the encoder output",
+   "sympy": null
+  }
+ ],
+ "graph": {
+  "nodes": [
+   {
+    "id": "paper_vit",
+    "type": "Paper",
+    "label": "vit",
+    "properties": {}
+   },
+   {
+    "id": "algorithm_vit",
+    "type": "Algorithm",
+    "label": "Vision Transformer (ViT)",
+    "properties": {}
+   },
+   {
+    "id": "equation_vit_0",
+    "type": "Equation",
+    "label": "Patch embedding with class token and position embeddings",
+    "properties": {
+     "sympy": null,
+     "pytorch": null
+    }
+   },
+   {
+    "id": "equation_vit_1",
+    "type": "Equation",
+    "label": "Multiheaded self-attention block with residual connection, for l = 1..L",
+    "properties": {
+     "sympy": null,
+     "pytorch": null
+    }
+   },
+   {
+    "id": "equation_vit_2",
+    "type": "Equation",
+    "label": "MLP block with residual connection, for l = 1..L",
+    "properties": {
+     "sympy": null,
+     "pytorch": null
+    }
+   },
+   {
+    "id": "equation_vit_3",
+    "type": "Equation",
+    "label": "Image representation from the class token at the encoder output",
+    "properties": {
+     "sympy": null,
+     "pytorch": null
+    }
+   },
+   {
+    "id": "citation_vit_Vaswani et al., 2017",
+    "type": "Citation",
+    "label": "Vaswani et al., 2017",
+    "properties": {}
+   },
+   {
+    "id": "citation_vit_Wang et al., 2019",
+    "type": "Citation",
+    "label": "Wang et al., 2019",
+    "properties": {}
+   },
+   {
+    "id": "citation_vit_Baevski & Auli, 2019",
+    "type": "Citation",
+    "label": "Baevski & Auli, 2019",
+    "properties": {}
+   },
+   {
+    "id": "citation_vit_Touvron et al., 2019",
+    "type": "Citation",
+    "label": "Touvron et al., 2019",
+    "properties": {}
+   },
+   {
+    "id": "citation_vit_Kolesnikov et al., 2020",
+    "type": "Citation",
+    "label": "Kolesnikov et al., 2020",
+    "properties": {}
+   },
+   {
+    "id": "citation_vit_LeCun et al., 1989",
+    "type": "Citation",
+    "label": "LeCun et al., 1989",
+    "properties": {}
+   },
+   {
+    "id": "citation_vit_BERT (named in text; full citation not included in excerpt)",
+    "type": "Citation",
+    "label": "BERT (named in text; full citation not included in excerpt)",
+    "properties": {}
+   },
+   {
+    "id": "citation_vit_Appendix D.4 (referenced for 2D-aware position embeddings)",
+    "type": "Citation",
+    "label": "Appendix D.4 (referenced for 2D-aware position embeddings)",
+    "properties": {}
+   },
+   {
+    "id": "citation_vit_Appendix A (referenced for MSA details)",
+    "type": "Citation",
+    "label": "Appendix A (referenced for MSA details)",
+    "properties": {}
+   }
+  ],
+  "edges": [
+   {
+    "source": "paper_vit",
+    "target": "algorithm_vit",
+    "type": "contains"
+   },
+   {
+    "source": "paper_vit",
+    "target": "equation_vit_0",
+    "type": "contains"
+   },
+   {
+    "source": "paper_vit",
+    "target": "equation_vit_1",
+    "type": "contains"
+   },
+   {
+    "source": "paper_vit",
+    "target": "equation_vit_2",
+    "type": "contains"
+   },
+   {
+    "source": "paper_vit",
+    "target": "equation_vit_3",
+    "type": "contains"
+   },
+   {
+    "source": "paper_vit",
+    "target": "citation_vit_Vaswani et al., 2017",
+    "type": "cites"
+   },
+   {
+    "source": "paper_vit",
+    "target": "citation_vit_Wang et al., 2019",
+    "type": "cites"
+   },
+   {
+    "source": "paper_vit",
+    "target": "citation_vit_Baevski & Auli, 2019",
+    "type": "cites"
+   },
+   {
+    "source": "paper_vit",
+    "target": "citation_vit_Touvron et al., 2019",
+    "type": "cites"
+   },
+   {
+    "source": "paper_vit",
+    "target": "citation_vit_Kolesnikov et al., 2020",
+    "type": "cites"
+   },
+   {
+    "source": "paper_vit",
+    "target": "citation_vit_LeCun et al., 1989",
+    "type": "cites"
+   },
+   {
+    "source": "paper_vit",
+    "target": "citation_vit_BERT (named in text; full citation not included in excerpt)",
+    "type": "cites"
+   },
+   {
+    "source": "paper_vit",
+    "target": "citation_vit_Appendix D.4 (referenced for 2D-aware position embeddings)",
+    "type": "cites"
+   },
+   {
+    "source": "paper_vit",
+    "target": "citation_vit_Appendix A (referenced for MSA details)",
+    "type": "cites"
+   }
+  ]
+ },
+ "files": [
+  {
+   "path": "model.py",
+   "content": "\"\"\"Vision Transformer (ViT), following Section 3 and Eq. 1-4 of the paper.\n\nChoices the method excerpt does not specify (assumptions of this implementation):\n  * tanh activation in the pre-training MLP head\n  * truncated-normal (std 0.02) init for position embeddings, zeros for the class token\n  * dropout (disabled by default)\n  * bicubic mode for the 2D interpolation of position embeddings\n  * the small CNN used as the hybrid backbone\n\"\"\"\nfrom typing import Optional\n\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\n\nclass MultiheadSelfAttention(nn.Module):\n    \"\"\"Multiheaded self-attention: softmax(QK^T / sqrt(D_h)) V for each head.\"\"\"\n\n    def __init__(self, dim: int, num_heads: int, dropout: float = 0.0) -> None:\n        super().__init__()\n        if dim % num_heads != 0:\n            raise ValueError('dim must be divisible by num_heads')\n        self.num_heads = num_heads\n        self.head_dim = dim // num_heads\n        self.qkv = nn.Linear(dim, 3 * dim)\n        self.proj = nn.Linear(dim, dim)\n        self.attn_drop = nn.Dropout(dropout)\n        self.proj_drop = nn.Dropout(dropout)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        \"\"\"Attend over all tokens. x: (B, S, D) -> (B, S, D).\"\"\"\n        b, s, d = x.shape\n        qkv = self.qkv(x).reshape(b, s, 3, self.num_heads, self.head_dim)\n        q, k, v = qkv.permute(2, 0, 3, 1, 4).unbind(0)  # each (B, heads, S, D_h)\n        attn = (q @ k.transpose(-2, -1)) * (self.head_dim ** -0.5)  # (B, heads, S, S)\n        attn = self.attn_drop(attn.softmax(dim=-1))\n        out = (attn @ v).transpose(1, 2).reshape(b, s, d)  # (B, S, D)\n        return self.proj_drop(self.proj(out))\n\n\nclass EncoderBlock(nn.Module):\n    \"\"\"Pre-LayerNorm Transformer encoder block (Eq. 2 and Eq. 3).\"\"\"\n\n    def __init__(self, dim: int, num_heads: int, mlp_dim: int, dropout: float = 0.0) -> None:\n        super().__init__()\n        self.norm1 = nn.LayerNorm(dim)\n        self.msa = MultiheadSelfAttention(dim, num_heads, dropout)\n        self.norm2 = nn.LayerNorm(dim)\n        self.mlp = nn.Sequential(\n            nn.Linear(dim, mlp_dim),\n            nn.GELU(),\n            nn.Dropout(dropout),\n            nn.Linear(mlp_dim, dim),\n            nn.Dropout(dropout),\n        )\n\n    def forward(self, z: torch.Tensor) -> torch.Tensor:\n        \"\"\"z: (B, S, D) -> (B, S, D).\"\"\"\n        z = self.msa(self.norm1(z)) + z  # Eq. 2\n        z = self.mlp(self.norm2(z)) + z  # Eq. 3\n        return z\n\n\nclass CNNBackbone(nn.Module):\n    \"\"\"Small CNN producing feature maps for the hybrid variant (total stride 4).\"\"\"\n\n    stride = 4\n\n    def __init__(self, in_channels: int = 3, out_channels: int = 64) -> None:\n        super().__init__()\n        self.out_channels = out_channels\n        self.features = nn.Sequential(\n            nn.Conv2d(in_channels, out_channels // 2, 3, stride=2, padding=1),\n            nn.BatchNorm2d(out_channels // 2),\n            nn.ReLU(inplace=True),\n            nn.Conv2d(out_channels // 2, out_channels, 3, stride=2, padding=1),\n            nn.BatchNorm2d(out_channels),\n            nn.ReLU(inplace=True),\n        )\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        \"\"\"x: (B, C, H, W) -> (B, C_f, H/4, W/4).\"\"\"\n        return self.features(x)\n\n\nclass VisionTransformer(nn.Module):\n    \"\"\"ViT: linear patch projection, class token, 1D position embeddings, encoder, head.\n\n    With a backbone, patches are taken from CNN feature maps (hybrid variant).\n    Images are square.\n    \"\"\"\n\n    def __init__(\n        self,\n        image_size: int,\n        patch_size: int,\n        num_classes: int,\n        in_channels: int = 3,\n        dim: int = 768,\n        depth: int = 12,\n        num_heads: int = 12,\n        mlp_dim: int = 3072,\n        dropout: float = 0.0,\n        backbone: Optional[CNNBackbone] = None,\n    ) -> None:\n        super().__init__()\n        self.patch_size = patch_size\n        self.dim = dim\n        self.backbone = backbone\n        self.stride = backbone.stride if backbone is not None else 1\n        feat_channels = backbone.out_channels if backbone is not None else in_channels\n        self.image_size = image_size\n        self.grid_size = self._grid_for(image_size)\n\n        # E in Eq. 1: trainable linear projection of flattened patches\n        self.patch_proj = nn.Linear(patch_size * patch_size * feat_channels, dim)\n        self.cls_token = nn.Parameter(torch.zeros(1, 1, dim))\n        self.pos_embed = nn.Parameter(torch.zeros(1, self.grid_size ** 2 + 1, dim))\n        nn.init.trunc_normal_(self.pos_embed, std=0.02)\n        self.embed_drop = nn.Dropout(dropout)\n\n        self.blocks = nn.ModuleList(\n            [EncoderBlock(dim, num_heads, mlp_dim, dropout) for _ in range(depth)]\n        )\n        self.norm = nn.LayerNorm(dim)\n\n        # Pre-training head: MLP with one hidden layer\n        self.head: nn.Module = nn.Sequential(\n            nn.Linear(dim, dim),\n            nn.Tanh(),\n            nn.Linear(dim, num_classes),\n        )\n\n    def _grid_for(self, image_size: int) -> int:\n        \"\"\"Number of patches per side for a given image resolution.\"\"\"\n        if image_size % (self.stride * self.patch_size) != 0:\n            raise ValueError('image_size must be divisible by stride * patch_size')\n        return image_size // (self.stride * self.patch_size)\n\n    def patchify(self, x: torch.Tensor) -> torch.Tensor:\n        \"\"\"(B, C, H, W) -> (B, N, P*P*C) with N = HW / P^2.\"\"\"\n        p = self.patch_size\n        x = x.unfold(2, p, p).unfold(3, p, p)  # (B, C, H/P, W/P, P, P)\n        x = x.permute(0, 2, 3, 4, 5, 1)  # (B, H/P, W/P, P, P, C)\n        return x.flatten(3).flatten(1, 2)  # (B, N, P*P*C)\n\n    def encode(self, x: torch.Tensor) -> torch.Tensor:\n        \"\"\"Image representation y = LN(z_L^0). (B, C, H, W) -> (B, D).\"\"\"\n        if x.shape[-2] != self.image_size or x.shape[-1] != self.image_size:\n            raise ValueError('unexpected resolution; call resize_position_embeddings first')\n        if self.backbone is not None:\n            x = self.backbone(x)  # (B, C_f, H/4, W/4)\n        z = self.patch_proj(self.patchify(x))  # (B, N, D)\n        cls = self.cls_token.expand(z.shape[0], -1, -1)  # (B, 1, D)\n        z = torch.cat([cls, z], dim=1) + self.pos_embed  # (B, N+1, D), Eq. 1\n        z = self.embed_drop(z)\n        for block in self.blocks:\n            z = block(z)  # (B, N+1, D)\n        return self.norm(z[:, 0])  # (B, D), Eq. 4\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        \"\"\"(B, C, H, W) -> (B, num_classes).\"\"\"\n        return self.head(self.encode(x))\n\n    def reset_head_for_finetuning(self, num_classes: int) -> None:\n        \"\"\"Replace the pre-training head with a zero-initialized D x K linear layer.\"\"\"\n        head = nn.Linear(self.dim, num_classes)\n        nn.init.zeros_(head.weight)\n        nn.init.zeros_(head.bias)\n        self.head = head.to(self.pos_embed.device)\n\n    @torch.no_grad()\n    def resize_position_embeddings(self, image_size: int) -> None:\n        \"\"\"2D-interpolate patch position embeddings for a new resolution.\n\n        Creates a new parameter, so build the optimizer after calling this.\n        \"\"\"\n        new_grid = self._grid_for(image_size)\n        cls_pos = self.pos_embed[:, :1]  # (1, 1, D)\n        patch_pos = self.pos_embed[:, 1:]  # (1, N, D)\n        old = self.grid_size\n        patch_pos = patch_pos.reshape(1, old, old, self.dim).permute(0, 3, 1, 2)  # (1, D, g, g)\n        patch_pos = F.interpolate(\n            patch_pos, size=(new_grid, new_grid), mode='bicubic', align_corners=False\n        )\n        patch_pos = patch_pos.flatten(2).transpose(1, 2)  # (1, N_new, D)\n        self.pos_embed = nn.Parameter(torch.cat([cls_pos, patch_pos], dim=1))\n        self.grid_size = new_grid\n        self.image_size = image_size\n"
+  },
+  {
+   "path": "train.py",
+   "content": "\"\"\"Pre-train ViT, then fine-tune at higher resolution, on SYNTHETIC data.\n\nUsage:\n    python train.py            small demo config (CPU friendly)\n    python train.py --hybrid   demo with a CNN feature-map input\n    python train.py --full     large ViT-Base config (needs a GPU)\n\"\"\"\nimport argparse\nfrom typing import Optional, Tuple\n\nimport torch\nimport torch.nn as nn\nimport torch.optim as optim\nfrom torch.utils.data import DataLoader\n\nfrom model import CNNBackbone, VisionTransformer\nfrom utils import get_device, make_loaders, set_seed\n\n# ViT-Base/16 sizes come from the full paper's model table and resolutions from\n# its experiments; neither is in the method excerpt. Optimizer (Adam), lr, batch\n# size and epochs are the task's defaults, not necessarily the paper's recipe.\nPAPER_CONFIG = {\n    'image_size': 224, 'finetune_image_size': 384, 'patch_size': 16,\n    'dim': 768, 'depth': 12, 'num_heads': 12, 'mlp_dim': 3072, 'dropout': 0.1,\n    'num_classes': 10, 'finetune_classes': 4,\n    'batch_size': 32, 'lr': 1e-3, 'weight_decay': 1e-4,\n    'epochs': 10, 'finetune_epochs': 10,\n    'num_train': 3200, 'num_val': 640,\n}\n\n# Same architecture at a much smaller size: 2 + 1 = 3 epochs in total.\nDEMO_CONFIG = {\n    'image_size': 32, 'finetune_image_size': 48, 'patch_size': 8,\n    'dim': 64, 'depth': 3, 'num_heads': 4, 'mlp_dim': 128, 'dropout': 0.0,\n    'num_classes': 10, 'finetune_classes': 4,\n    'batch_size': 32, 'lr': 1e-3, 'weight_decay': 1e-4,\n    'epochs': 2, 'finetune_epochs': 1,\n    'num_train': 960, 'num_val': 200,\n}\n\n\ndef run_epoch(\n    model: nn.Module,\n    loader: DataLoader,\n    criterion: nn.Module,\n    device: torch.device,\n    optimizer: Optional[optim.Optimizer] = None,\n) -> Tuple[float, float]:\n    \"\"\"Train if an optimizer is given, else validate. Returns (loss, accuracy %).\"\"\"\n    training = optimizer is not None\n    model.train(training)\n    total_loss, correct, total = 0.0, 0, 0\n    with torch.set_grad_enabled(training):\n        for inputs, targets in loader:\n            inputs, targets = inputs.to(device), targets.to(device)\n            outputs = model(inputs)\n            loss = criterion(outputs, targets)\n            if optimizer is not None:\n                optimizer.zero_grad()\n                loss.backward()\n                torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)\n                optimizer.step()\n            total_loss += loss.item() * inputs.size(0)\n            correct += outputs.argmax(dim=1).eq(targets).sum().item()\n            total += inputs.size(0)\n    return total_loss / total, 100.0 * correct / total\n\n\ndef fit(\n    model: nn.Module,\n    loaders: Tuple[DataLoader, DataLoader],\n    config: dict,\n    epochs: int,\n    device: torch.device,\n    stage: str,\n    checkpoint: str,\n) -> float:\n    \"\"\"Train with validation, saving the best checkpoint. Returns best accuracy.\"\"\"\n    train_loader, val_loader = loaders\n    criterion = nn.CrossEntropyLoss()\n    optimizer = optim.Adam(\n        model.parameters(), lr=config['lr'], weight_decay=config['weight_decay']\n    )\n    scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)\n\n    val_loss, val_acc = run_epoch(model, val_loader, criterion, device)\n    print(f'[{stage}] before training | Val Loss: {val_loss:.4f} Acc: {val_acc:.2f}%')\n\n    best_acc = -1.0\n    for epoch in range(1, epochs + 1):\n        train_loss, train_acc = run_epoch(model, train_loader, criterion, device, optimizer)\n        scheduler.step()\n        val_loss, val_acc = run_epoch(model, val_loader, criterion, device)\n        print(f'[{stage}] Epoch {epoch}/{epochs} | '\n              f'Train Loss: {train_loss:.4f} Acc: {train_acc:.2f}% | '\n              f'Val Loss: {val_loss:.4f} Acc: {val_acc:.2f}%', flush=True)\n        if val_acc > best_acc:\n            best_acc = val_acc\n            torch.save(model.state_dict(), checkpoint)\n            print(f'  -> Saved {checkpoint} (val_acc={val_acc:.2f}%)')\n    return best_acc\n\n\ndef main() -> None:\n    \"\"\"Run pre-training followed by higher-resolution fine-tuning.\"\"\"\n    parser = argparse.ArgumentParser(description='ViT on synthetic data')\n    parser.add_argument('--full', action='store_true', help='use PAPER_CONFIG')\n    parser.add_argument('--hybrid', action='store_true', help='use CNN feature maps as input')\n    args = parser.parse_args()\n\n    config = dict(PAPER_CONFIG if args.full else DEMO_CONFIG)\n    if args.hybrid:\n        # Patch size now refers to the CNN feature map (1x1 patches)\n        config['patch_size'] = 1\n\n    set_seed(42)\n    device = get_device()\n    print('NOTE: all data is SYNTHETIC (class pattern + noise). Results are not paper results.')\n    print(f'Device: {device} | Config: {config}')\n\n    model = VisionTransformer(\n        image_size=config['image_size'],\n        patch_size=config['patch_size'],\n        num_classes=config['num_classes'],\n        dim=config['dim'],\n        depth=config['depth'],\n        num_heads=config['num_heads'],\n        mlp_dim=config['mlp_dim'],\n        dropout=config['dropout'],\n        backbone=CNNBackbone() if args.hybrid else None,\n    ).to(device)\n\n    # Stage 1: pre-training with the MLP head\n    loaders = make_loaders(\n        config['num_train'], config['num_val'], config['num_classes'],\n        config['image_size'], config['batch_size'], task_seed=0,\n    )\n    best_pre = fit(model, loaders, config, config['epochs'], device,\n                   'pretrain', 'best_model.pth')\n\n    # Stage 2: zero-initialized linear head and interpolated position embeddings\n    model.load_state_dict(torch.load('best_model.pth', map_location=device, weights_only=True))\n    model.reset_head_for_finetuning(config['finetune_classes'])\n    model.resize_position_embeddings(config['finetune_image_size'])\n    loaders = make_loaders(\n        config['num_train'], config['num_val'], config['finetune_classes'],\n        config['finetune_image_size'], config['batch_size'], task_seed=1,\n    )\n    best_fine = fit(model, loaders, config, config['finetune_epochs'], device,\n                    'finetune', 'best_finetuned_model.pth')\n\n    print(f'Done. Best val accuracy on SYNTHETIC data: '\n          f'pretrain {best_pre:.2f}%, finetune {best_fine:.2f}%')\n\n\nif __name__ == '__main__':\n    main()\n"
+  },
+  {
+   "path": "utils.py",
+   "content": "\"\"\"Seeding, device selection and synthetic data for the ViT experiments.\"\"\"\nimport math\nimport random\nfrom typing import Tuple\n\nimport torch\nfrom torch.utils.data import DataLoader, Dataset\n\n\ndef set_seed(seed: int = 42) -> None:\n    \"\"\"Seed all random number generators used here.\"\"\"\n    random.seed(seed)\n    torch.manual_seed(seed)\n    torch.cuda.manual_seed_all(seed)\n    torch.backends.cudnn.deterministic = True\n    torch.backends.cudnn.benchmark = False\n\n\ndef get_device() -> torch.device:\n    \"\"\"Return CUDA if available, otherwise CPU.\"\"\"\n    return torch.device('cuda' if torch.cuda.is_available() else 'cpu')\n\n\nclass SyntheticImageDataset(Dataset):\n    \"\"\"SYNTHETIC images: a fixed smooth pattern per class plus Gaussian noise.\n\n    Patterns are defined in normalized coordinates, so the same task can be\n    rendered at any resolution.\n    \"\"\"\n\n    def __init__(\n        self,\n        num_samples: int,\n        num_classes: int,\n        image_size: int,\n        channels: int = 3,\n        task_seed: int = 0,\n        sample_seed: int = 0,\n        noise: float = 0.5,\n    ) -> None:\n        self.num_samples = num_samples\n        self.num_classes = num_classes\n        self.sample_seed = sample_seed\n        self.noise = noise\n\n        gen = torch.Generator().manual_seed(task_seed)\n        shape = (num_classes, channels, 1, 1)\n        fx = torch.randint(1, 4, shape, generator=gen).float()\n        fy = torch.randint(1, 4, shape, generator=gen).float()\n        phase = torch.rand(shape, generator=gen) * 2 * math.pi\n        coords = (torch.arange(image_size).float() + 0.5) / image_size\n        yy, xx = torch.meshgrid(coords, coords, indexing='ij')\n        # (K, C, H, W)\n        self.templates = torch.sin(2 * math.pi * (fx * xx + fy * yy) + phase)\n\n    def __len__(self) -> int:\n        return self.num_samples\n\n    def __getitem__(self, idx: int) -> Tuple[torch.Tensor, int]:\n        label = idx % self.num_classes\n        gen = torch.Generator().manual_seed(self.sample_seed + idx)\n        template = self.templates[label]\n        image = template + self.noise * torch.randn(template.shape, generator=gen)\n        return image, label\n\n\ndef make_loaders(\n    num_train: int,\n    num_val: int,\n    num_classes: int,\n    image_size: int,\n    batch_size: int,\n    task_seed: int,\n) -> Tuple[DataLoader, DataLoader]:\n    \"\"\"Build train and validation loaders over the same synthetic task.\"\"\"\n    train_set = SyntheticImageDataset(\n        num_train, num_classes, image_size, task_seed=task_seed, sample_seed=1_000_000\n    )\n    val_set = SyntheticImageDataset(\n        num_val, num_classes, image_size, task_seed=task_seed, sample_seed=2_000_000\n    )\n    train_loader = DataLoader(train_set, batch_size=batch_size, shuffle=True)\n    val_loader = DataLoader(val_set, batch_size=batch_size, shuffle=False)\n    return train_loader, val_loader\n"
+  },
+  {
+   "path": "requirements.txt",
+   "content": "torch>=2.0\n"
+  }
+ ],
+ "fromTemplate": false,
+ "test": {
+  "ran": true,
+  "passed": true,
+  "attempts": 1,
+  "entry": "train.py",
+  "output": "NOTE: all data is SYNTHETIC (class pattern + noise). Results are not paper results.\nDevice: cpu | Config: {'image_size': 32, 'finetune_image_size': 48, 'patch_size': 8, 'dim': 64, 'depth': 3, 'num_heads': 4, 'mlp_dim': 128, 'dropout': 0.0, 'num_classes': 10, 'finetune_classes': 4, 'batch_size': 32, 'lr': 0.001, 'weight_decay': 0.0001, 'epochs': 2, 'finetune_epochs': 1, 'num_train': 960, 'num_val': 200}\n[pretrain] before training | Val Loss: 2.3464 Acc: 10.00%\n[pretrain] Epoch 1/2 | Train Loss: 1.0694 Acc: 84.79% | Val Loss: 0.3499 Acc: 100.00%\n  -> Saved best_model.pth (val_acc=100.00%)\n[pretrain] Epoch 2/2 | Train Loss: 0.2273 Acc: 100.00% | Val Loss: 0.1438 Acc: 100.00%\n[finetune] before training | Val Loss: 1.3863 Acc: 25.00%\n[finetune] Epoch 1/1 | Train Loss: 0.8495 Acc: 85.94% | Val Loss: 0.4098 Acc: 100.00%\n  -> Saved best_finetuned_model.pth (val_acc=100.00%)\nDone. Best val accuracy on SYNTHETIC data: pretrain 100.00%, finetune 100.00%\n",
+  "failures": []
+ },
+ "errors": []
+}

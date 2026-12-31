@@ -80,6 +80,93 @@ CRITICAL RULES:
 6. For numerical values (epochs, learning_rate, batch_size), only include if a specific number is given."""
 
 
+def _as_text(value: Any) -> Optional[str]:
+    """Turn one extracted value into text. Models sometimes return an object with a name."""
+    if value is None or isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        for key in ("name", "equation", "latex", "formula", "value", "type", "description", "title"):
+            if isinstance(value.get(key), (str, int, float)):
+                return str(value[key])
+        return ", ".join(str(v) for v in value.values() if isinstance(v, (str, int, float))) or None
+    if isinstance(value, (list, tuple)):
+        return ", ".join(t for t in map(_as_text, value) if t) or None
+    return str(value)
+
+
+def _unwrap(value: Any) -> Any:
+    """Models often answer {"value": ..., "confidence": 0.9}. Keep the value only."""
+    if isinstance(value, dict):
+        for key in ("value", "values"):
+            if key in value:
+                return _unwrap(value[key])
+        return {k: _unwrap(v) for k, v in value.items() if k != "confidence"}
+    if isinstance(value, list):
+        return [_unwrap(v) for v in value]
+    return value
+
+
+def _as_number(value: Any, kind: type) -> Any:
+    """Turn a value such as "100,000 steps" or "1e-4" into a number, or None."""
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (int, float)):
+        return kind(value)
+    if re.search(r"[\^*/=(]", str(value)):
+        return None  # a formula, such as a learning rate schedule
+    match = re.search(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?", str(value).replace(",", ""))
+    return kind(float(match.group())) if match else None
+
+
+def normalize_extraction(data: Dict[str, Any]) -> Dict[str, Any]:
+    """Make the model's JSON match the types in MethodStruct."""
+    def texts(value: Any) -> List[str]:
+        items = value if isinstance(value, list) else [value]
+        return [t for t in map(_as_text, items) if t]
+
+    out = _unwrap(data)
+    for field in ("algorithm_name", "paper_summary"):
+        out[field] = _as_text(out.get(field))
+    for field in ("equations", "datasets", "references"):
+        out[field] = texts(out.get(field))
+    for field in ("inputs", "outputs"):
+        value = out.get(field)
+        if isinstance(value, dict):
+            out[field] = {str(k): _as_text(v) or "" for k, v in value.items()}
+        elif value is not None:
+            out[field] = _as_text(value)
+
+    training = out.get("training") if isinstance(out.get("training"), dict) else {}
+    epochs = training.get("epochs")
+    if isinstance(epochs, str) and "step" in epochs.lower():
+        epochs = None  # training steps are not epochs
+    out["training"] = {
+        "optimizer": _as_text(training.get("optimizer")),
+        "loss": _as_text(training.get("loss")),
+        "epochs": _as_number(epochs, int),
+        "learning_rate": _as_number(training.get("learning_rate"), float),
+        "batch_size": _as_number(training.get("batch_size"), int),
+    }
+
+    arch = out.get("architecture") if isinstance(out.get("architecture"), dict) else {}
+    dims = arch.get("hidden_dims") or []
+    if isinstance(dims, dict):
+        dims = list(dims.values())
+    elif not isinstance(dims, list):
+        dims = [dims]
+    out["architecture"] = {
+        "layer_types": texts(arch.get("layer_types")),
+        "input_shape": _as_text(arch.get("input_shape")),
+        "output_shape": _as_text(arch.get("output_shape")),
+        "num_classes": _as_number(arch.get("num_classes"), int),
+        "hidden_dims": [n for n in (_as_number(_as_text(d), int) for d in dims) if n is not None],
+        "attention_type": _as_text(arch.get("attention_type")),
+        "preprocessing": texts(arch.get("preprocessing")),
+        "key_components": texts(arch.get("key_components")),
+    }
+    return out
+
+
 class MethodExtractorAgent(BaseAgent):
     """Agent for extracting structured method information with confidence scoring."""
 
@@ -234,6 +321,7 @@ CRITICAL:
         )
 
         if result:
+            result = normalize_extraction(result)
             logger.info(
                 f"[MethodExtractor] LLM extracted: algorithm={result.get('algorithm_name')}, "
                 f"layers={result.get('architecture', {}).get('layer_types', [])}, "

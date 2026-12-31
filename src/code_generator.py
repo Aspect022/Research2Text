@@ -38,6 +38,8 @@ CRITICAL RULES:
 9. Add type hints and docstrings.
 10. Do NOT leave TODO placeholders or incomplete code.
 11. Use ONLY ASCII characters in code and print statements (e.g., use '->' instead of '→') to prevent UnicodeEncodeError in Windows.
+12. Keep the paper's own hyperparameters in a clearly named config. Running `python train.py` with no arguments must use a small demo config (same architecture, smaller sizes, at most 3 epochs) that finishes in under 60 seconds on a laptop CPU, and must print the loss for each epoch.
+13. Synthetic data must have a pattern the model can learn, so the loss goes down, and the output must say the data is synthetic.
 
 OUTPUT FORMAT:
 Return ONLY a JSON array of file objects. No markdown, no explanation.
@@ -143,7 +145,7 @@ def generate_code(
         equations="\n".join(f"- {eq}" for eq in method.equations) if method.equations else "None specified",
         datasets=", ".join(method.datasets) if method.datasets else "No specific dataset mentioned (use synthetic data)",
         confidence_notes=confidence_notes,
-        paper_text=paper_text[:4000] if paper_text else "No raw text available.",
+        paper_text=paper_text[:16000] if paper_text else "No raw text available.",
     )
 
     logger.info(
@@ -174,6 +176,11 @@ def generate_code(
         logger.warning(f"[CodeGenerator] LLM generation failed: {e}. Using template.")
 
     return _pytorch_stub(method)
+
+
+def is_template(method: MethodStruct, files: List[GeneratedFile]) -> bool:
+    """True when the files are the fixed template, not code written for this paper."""
+    return files == _pytorch_stub(method)
 
 
 def _pytorch_stub(method: MethodStruct) -> List[GeneratedFile]:
