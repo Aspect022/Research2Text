@@ -3,9 +3,12 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parents[2] / "src"))
 
 from agents.method_extractor_agent import normalize_extraction
+from llm_router import LLMRouter
 from schemas import MethodStruct
 
 
@@ -54,3 +57,25 @@ def test_values_are_kept_when_the_model_adds_confidence():
 def test_a_schedule_is_not_a_learning_rate():
     training = {"learning_rate": "d_model^-0.5 * min(step^-0.5, step * warmup^-1.5)"}
     assert normalize_extraction({"training": training})["training"]["learning_rate"] is None
+
+
+@pytest.mark.parametrize("text, number", [
+    ("2×10−4", 2e-4), ("3 x 10^{-5}", 3e-5), (r"5 \times 10^{-4}", 5e-4), ("10^-3", 1e-3), ("1e−4", 1e-4),
+    ("0.001 (halved every 50 epochs)", 1e-3), ("4.8e-3", 4.8e-3),
+])
+def test_ways_to_write_a_learning_rate(text, number):
+    assert normalize_extraction({"training": {"learning_rate": text}})["training"]["learning_rate"] == pytest.approx(number)
+
+
+def test_other_settings():
+    training = normalize_extraction(
+        {"training": {"weight_decay": "1e-2", "schedule": {"value": "cosine"}, "details": {"beta2": 0.99}}}
+    )["training"]
+    assert (training["weight_decay"], training["schedule"], training["details"]) == (0.01, "cosine", ["beta2 = 0.99"])
+    assert MethodStruct(training=training).training.details == ["beta2 = 0.99"]
+
+
+@pytest.mark.parametrize("answer", [r'{"equations": ["\hat{y} = \beta x + \theta"]}', r'{"equations": ["\\hat{y} = \\beta x + \\theta"]}'])
+def test_latex_with_one_backslash_is_not_lost(answer):
+    out = normalize_extraction(LLMRouter._extract_json(answer))
+    assert out["equations"] == [r"\hat{y} = \beta x + \theta"]

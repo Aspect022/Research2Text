@@ -14,6 +14,7 @@ Set LLM_PROVIDER=claude to use the signed-in Claude Code CLI instead.
 import json
 import logging
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -298,11 +299,19 @@ class LLMRouter:
         return self._extract_json(raw)
 
     @staticmethod
-    def _extract_json(text: str) -> Dict[str, Any]:
-        """Best-effort JSON extraction from LLM response."""
-        # Try direct parse
+    def _loads(text: str) -> Any:
         try:
             return json.loads(text)
+        except json.JSONDecodeError:
+            return json.loads(re.sub(r'\\\\|\\(?!["/bfnrt]|u[0-9a-fA-F]{4})', lambda m: "\\\\", text))
+
+    @staticmethod
+    def _extract_json(text: str) -> Dict[str, Any]:
+        """Best-effort JSON extraction from LLM response."""
+        # Try direct parse, then again with the single backslashes of LaTeX such as \hat made valid
+        loads = LLMRouter._loads
+        try:
+            return loads(text)
         except (json.JSONDecodeError, TypeError):
             pass
 
@@ -314,7 +323,7 @@ class LLMRouter:
                 end_idx = text.find("```", start)
                 end = end_idx if end_idx != -1 else len(text)
                 try:
-                    return json.loads(text[start:end].strip())
+                    return loads(text[start:end].strip())
                 except (json.JSONDecodeError, ValueError):
                     pass
 
@@ -323,7 +332,7 @@ class LLMRouter:
         brace_end = text.rfind("}")
         if brace_start != -1 and brace_end > brace_start:
             try:
-                return json.loads(text[brace_start : brace_end + 1])
+                return loads(text[brace_start : brace_end + 1])
             except (json.JSONDecodeError, ValueError):
                 pass
 

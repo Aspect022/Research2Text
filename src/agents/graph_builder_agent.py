@@ -78,8 +78,7 @@ class GraphBuilderAgent(BaseAgent):
                         "type": "Equation",
                         "label": eq_info.get("data", {}).get("normalized", f"Equation {i}"),
                         "properties": {
-                            "sympy": eq_info.get("data", {}).get("sympy"),
-                            "pytorch": eq_info.get("data", {}).get("pytorch")
+                            "sympy": eq_info.get("data", {}).get("sympy")
                         }
                     })
                     edges.append({

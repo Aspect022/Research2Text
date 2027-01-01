@@ -91,7 +91,12 @@ DOCKER_CPU_LIMIT = "1"
 
 # Ingest Agent
 OLMOCR_TIMEOUT = 300           # Seconds for olmOCR CLI pipeline
-MAX_TEXT_LENGTH_FOR_LLM = 20000  # Max chars sent to LLM for extraction
+
+# How much of a paper the language model reads, to extract the method and to write the code.
+# Lower these for a local model with a small context window (4 characters are about 1 token).
+MAX_METHOD_CHARS = 50000       # The method sections
+MAX_SETTINGS_CHARS = 10000     # Passages elsewhere that give training settings
+MAX_TEXT_LENGTH_FOR_LLM = MAX_METHOD_CHARS + MAX_SETTINGS_CHARS + 1000
 
 # Confidence scoring
 LOW_CONFIDENCE_THRESHOLD = 0.5 # Fields below this are flagged

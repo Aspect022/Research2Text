@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Dict
 
-from method_extractor import find_method_sections, extract_method_entities
+from method_extractor import extract_method_entities, read_method
 from code_generator import generate_code
 from validator import self_heal_cycle
 from linker import build_markdown
@@ -22,8 +22,7 @@ def run_paper_to_code(paper_base: str) -> Path:
         raise FileNotFoundError(f"Missing text file: {full_text_path}")
     text = full_text_path.read_text(encoding="utf-8", errors="ignore")
 
-    method_sections = find_method_sections(text)
-    method_text = "\n\n".join(method_sections) if method_sections else text
+    method_text = read_method(text).text
     method_struct: MethodStruct = extract_method_entities(method_text)
 
     # Save method.json

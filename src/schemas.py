@@ -14,6 +14,9 @@ class TrainingConfig(BaseModel):
     epochs: Optional[int] = Field(default=None)
     learning_rate: Optional[float] = Field(default=None)
     batch_size: Optional[int] = Field(default=None)
+    weight_decay: Optional[float] = Field(default=None)
+    schedule: Optional[str] = Field(default=None, description="Learning rate schedule, with warm-up")
+    details: List[str] = Field(default_factory=list, description="Other settings, e.g. 'beta1 = 0.9', 'gradient clipping at 1.0'")
 
 
 class ConfidenceScore(BaseModel):
@@ -138,11 +141,14 @@ class MethodStruct(BaseModel):
     )
 
     def overall_confidence(self) -> float:
-        """Compute the mean confidence across all scored fields."""
-        if not self.confidence:
-            return 0.0
-        scores = [c.score for c in self.confidence.values()]
-        return sum(scores) / len(scores) if scores else 0.0
+        """Mean confidence of the fields, but never more than that of the text they were read from.
+
+        Names taken from the wrong part of a paper do occur in the paper, so on their own they score high.
+        """
+        scores = [c.score for field, c in self.confidence.items() if field != "method_text"]
+        mean = sum(scores) / len(scores) if scores else 0.0
+        source = self.confidence.get("method_text")
+        return min(mean, source.score) if source else mean
 
     def low_confidence_fields(self, threshold: float = 0.5) -> List[str]:
         """Return field names with confidence below the threshold."""

@@ -54,8 +54,8 @@ it only shows saved results.
 | Read the PDF | Takes out the text, figures, tables and equations |
 | Look at figures and tables | Describes them when there are any it can read |
 | Split the text | Cuts the paper into overlapping parts and embeds them |
-| Find the method | An AI reads the method sections. Each answer is checked against the paper's text |
-| Read the equations | Turns equations into SymPy where it can |
+| Find the method | Picks the method sections, and the passages elsewhere that give training settings. An AI reads them, and each answer is checked against the paper's text |
+| Read the equations | Turns LaTeX formulas into SymPy where it can. Text from a paper is never run as code |
 | Match the datasets | Compares dataset names with a known list |
 | Write the code | An AI writes `model.py`, `train.py` and `utils.py` |
 | Map what was found | Builds a small graph of the paper |
@@ -68,6 +68,9 @@ The agents are in `src/agents/`, and `src/agents/orchestrator.py` runs them in o
 - The code trains on small synthetic data. It does not repeat the paper's results.
 - The test uses a small version of the model. The paper's own sizes are kept in the config.
 - A passing run means the code works. It does not prove that every detail matches the paper.
+- If no method section is found, the result says so and its confidence is low. Check such code with extra care.
+- The AI reads up to about 60,000 characters of a paper. For a local model with a small context window, lower
+  `MAX_METHOD_CHARS` and `MAX_SETTINGS_CHARS` in `src/config.py`.
 
 ## Save your own example
 

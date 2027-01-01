@@ -120,10 +120,8 @@ def run_paper_to_code(paper_base: str, use_multiagent: bool = True) -> Path:
 
 def _fallback_method_extraction(text: str) -> MethodStruct:
     """Fallback to heuristic method extraction."""
-    from method_extractor import find_method_sections, extract_method_entities
-    method_sections = find_method_sections(text)
-    method_text = "\n\n".join(method_sections) if method_sections else text
-    return extract_method_entities(method_text)
+    from method_extractor import extract_method_entities, read_method
+    return extract_method_entities(read_method(text).text)
 
 
 def _fallback_code_generation(method_struct: MethodStruct):

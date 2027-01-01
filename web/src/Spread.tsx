@@ -13,6 +13,7 @@ export function Spread({ run }: { run: Run }) {
   const scroller = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
 
+  const source = run.confidence.method_text;
   const place = active?.places[step];
   const shown = run.files.find((f) => f.path === file) ?? run.files[0];
   const marked = new Set(active?.places.filter((p) => p.file === file).map((p) => p.line));
@@ -54,6 +55,9 @@ export function Spread({ run }: { run: Run }) {
           </p>
         )}
         {run.method.paper_summary && <p>{run.method.paper_summary}</p>}
+        {source && source.score < 0.5 && (
+          <p role="note"><strong>Check this one with care.</strong> {source.evidence}</p>
+        )}
         <p className="how">Choose a highlighted detail to see the lines that mention it.</p>
         {groups.map((g) => (
           <section key={g}>

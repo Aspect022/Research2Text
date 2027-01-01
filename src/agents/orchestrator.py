@@ -218,7 +218,7 @@ class Orchestrator:
         # Stage 5: Equation Processing
         # Merge equations from ingestion (MinerU) + method extraction
         # ──────────────────────────────────────────────
-        equations = list(set(method_struct.get("equations", []) + equations_from_ingest))
+        equations = list(dict.fromkeys(method_struct.get("equations", []) + equations_from_ingest))
         logger.info(f"[Pipeline] Stage 5: Equation Processing ({len(equations)} equations)")
         equation_results = []
         for eq in equations:
@@ -255,7 +255,7 @@ class Orchestrator:
                 "method_struct": method_struct,
                 "equations": [r.get("data", {}) for r in equation_results if r.get("success")],
                 "datasets": dataset_response.data,
-                "paper_text": "\n\n".join(method_response.data.get("method_sections") or []) or extracted_text,
+                "paper_text": method_response.data.get("method_text") or extracted_text,
             }
         )
         code_response = self.dispatch("code_architect", code_msg)
@@ -418,9 +418,10 @@ class Orchestrator:
 
         method_struct = method_response.data.get("method_struct", {})
         results["method_struct"] = method_struct
+        results["method_text"] = method_response.data.get("method_text", "")
 
         # Stage 5: Equation Processing
-        equations = list(set(method_struct.get("equations", []) + equations_from_ingest))
+        equations = list(dict.fromkeys(method_struct.get("equations", []) + equations_from_ingest))
         logger.info(f"[Pipeline-Stage1] Equation Processing ({len(equations)} equations)")
         equation_results = []
         for eq in equations:
