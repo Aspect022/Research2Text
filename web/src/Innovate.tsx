@@ -73,6 +73,7 @@ export function Innovate({ id, run, live }: { id: string; run: Run; live: boolea
         <>
           <p className="searched">
             Searched for {state.queries!.map((q, i) => <span key={q}>{i > 0 && (i === state.queries!.length - 1 ? ' and ' : ', ')}<q>{q}</q></span>)}. Found {state.papers!.length} newer papers.
+            {live && <> <button className="again" disabled={working} onClick={() => start(`/api/runs/${id}/ideas`, 'search')}>{state.step === 'search' ? 'Searching' : 'Search again'}</button></>}
           </p>
           <ol className="cards">
             {state.ideas.map((i) => {

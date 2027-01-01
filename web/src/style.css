@@ -172,6 +172,7 @@ mark { background: var(--pen); color: var(--ink); }
 
 /* ideas from newer papers */
 .searched { max-width: 80ch; margin-bottom: 1.3rem; }
+.again { text-decoration: underline; text-underline-offset: 0.2em; margin-left: 0.5rem; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
 .cards li { background: var(--page); border-radius: 0.8rem; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.7rem; align-items: start; border: 2px solid transparent; }
 .cards li.on { border-color: var(--ink); }
