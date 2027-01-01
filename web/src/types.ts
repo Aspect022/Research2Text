@@ -22,18 +22,37 @@ export type Method = {
   };
 };
 
-export type Answer = { question: string; answer: string; found: boolean; quote: string | null };
+export type Paper = { id: string; title: string; words: number };
+export type Answer = { question: string; answer: string; found: boolean; quotes: { paper: string; quote: string }[] };
+
+export type Change = { path: string; added: number; removed: number; lines: string[] };
+export type Applied = {
+  files: CodeFile[];
+  changes: Change[];
+  test: Run['test'];
+  compare: { name: string; before: number; after: number; better: boolean | null }[];
+};
+export type Ideas = {
+  /** What the server is doing now, if anything. */
+  step?: 'search' | 'change' | 'before' | 'after' | string | null;
+  error?: string | null;
+  queries?: string[];
+  papers?: { number: number; title: string; authors: string[]; year: number; url: string; source: string }[];
+  ideas?: { id: number; title: string; what: string; why: string; paper: number; files: string[] }[];
+  applied?: Record<string, Applied>;
+};
 
 export type Run = {
-  /** Set for a paper you uploaded, while the local server still has it. */
-  id?: string;
   paper: { title: string; authors?: string; year?: string; url?: string };
   steps: Step[];
   read: { characters: number; images: number; tables: number; chunks: number };
   method: Method;
   confidence: Record<string, { score: number; source: string; evidence?: string | null }>;
   equations: { text: string; sympy: string | null }[];
+  graph?: { nodes: unknown[]; edges: unknown[] };
   files: CodeFile[];
+  /** Saved ideas, in examples only. */
+  ideas?: Ideas;
   fromTemplate: boolean;
   test: {
     ran: boolean;

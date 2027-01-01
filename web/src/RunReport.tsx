@@ -1,4 +1,4 @@
-import type { Run, Step } from './types';
+import type { Run } from './types';
 
 /** The last line of a Python traceback says what went wrong. */
 const reason = (error: string) => error.trim().split('\n').filter((l) => l.trim()).pop() ?? 'Unknown error';
@@ -41,23 +41,5 @@ export function RunReport({ run }: { run: Run }) {
         </figure>
       )}
     </section>
-  );
-}
-
-const time = (s: number) => (s < 0.05 ? 'at once' : s < 60 ? `${s.toFixed(1)} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`);
-const words: Record<Step['state'], string> = { waiting: 'waiting', running: 'working', done: '', failed: 'failed', skipped: 'not needed' };
-
-export function StepBars({ steps }: { steps: Step[] }) {
-  const longest = Math.max(...steps.map((s) => s.seconds), 1);
-  return (
-    <ol className="steps">
-      {steps.map((s) => (
-        <li key={s.id} className={s.state}>
-          <span>{s.label}</span>
-          <span className="track"><i style={{ width: `${s.state === 'running' ? 100 : (s.seconds / longest) * 100}%` }} /></span>
-          <span className="secs">{words[s.state] || time(s.seconds)}</span>
-        </li>
-      ))}
-    </ol>
   );
 }

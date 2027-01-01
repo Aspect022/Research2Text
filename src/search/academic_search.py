@@ -243,8 +243,11 @@ class AcademicSearch:
         import xml.etree.ElementTree as ET
 
         # Build arXiv query
-        search_query = quote(query)
-        url = f"http://export.arxiv.org/api/query?search_query=all:{search_query}&start=0&max_results={max_results}&sortBy=relevance&sortOrder=descending"
+        # Every word has to appear. Without AND, arXiv returns papers that share only one word.
+        small = {"a", "an", "and", "for", "from", "in", "into", "of", "on", "or", "the", "to", "using", "via", "with"}
+        words = [w for w in re.findall(r"[\w-]+", query) if w.lower() not in small] or [query]
+        search_query = quote(" AND ".join(f"all:{word}" for word in words))
+        url = f"https://export.arxiv.org/api/query?search_query={search_query}&start=0&max_results={max_results}&sortBy=relevance&sortOrder=descending"
 
         response = requests.get(url, timeout=self.timeout)
         response.raise_for_status()

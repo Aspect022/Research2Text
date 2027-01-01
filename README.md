@@ -2,9 +2,14 @@
 
 Research papers in. Running code out.
 
-Research2Text reads a paper, finds the method, writes it as PyTorch code, then runs that code and
-repairs it when it breaks. A website shows the paper's details next to the code, so you can see
-which lines each detail ended up in.
+Rebuilding a model from its paper takes days: details are missing, the math is dense, and code that an AI
+writes from it often contains guesses. Research2Text works in three parts:
+
+- **Understand**: ask questions across several papers. Every quote is checked against the paper it is from.
+- **Recreate**: nine agents read a paper, find the method, write it as PyTorch code, run that code and repair it
+  when it breaks. You see which lines each detail of the paper ended up in.
+- **Innovate**: search for newer papers, pick an idea, and have it built into the code with one click. Both
+  versions run, so you can compare them.
 
 [![Watch the demo](docs/cover.webp)](https://jayeshrl.vercel.app/projects?project=research2text)
 
@@ -72,10 +77,18 @@ python src/save_example.py paper.pdf --id mypaper --title "Title" --authors "Som
 
 Then add it to `web/public/examples/index.json`.
 
-## Ask questions about papers
+## Understand: ask several papers
 
-After your own paper is done, you can ask questions about it on the same page. The answer comes only from the
-paper's text, and it shows the sentence it is based on. The server checks that the sentence is really in the paper.
+Add PDFs under "Understand" and ask about all of them at once. Reading a paper takes a few seconds, because no code
+is written for it. Answers come only from the papers' text. The server checks that each quote is really in the paper
+it names, and drops it if it is not.
+
+## Innovate: build in an idea from a newer paper
+
+"Find ideas" searches arXiv and Semantic Scholar for newer work on the parts of the method. Each idea has to rest on
+one of the papers found. "Build this into the code" changes the code, then runs the first and the new version with the
+same made-up data, seed and number of steps. That shows the idea works in the code. To know whether it is better,
+train both on the real data. The code is in `src/innovate.py`.
 
 The older Streamlit app can search across several papers. Start it with `streamlit run src/app_streamlit.py`. See the [Streamlit guide](docs/STREAMLIT_GUIDE.md).
 

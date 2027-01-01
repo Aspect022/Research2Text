@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { StepBars } from './RunReport';
+import { Agents } from './Agents';
+import { call } from './api';
 import type { Run, Step } from './types';
 
-const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
-
 /** Uploads only work when the local API is running, because it runs the generated code. */
-export function Upload({ onDone }: { onDone: (run: Run) => void }) {
-  const [ready, setReady] = useState(false);
+export function Upload({ live, onDone }: { live: boolean; onDone: (id: string, run: Run) => void }) {
   const [name, setName] = useState('');
   const [steps, setSteps] = useState<Step[]>([]);
   const [busy, setBusy] = useState(false);
@@ -16,7 +14,6 @@ export function Upload({ onDone }: { onDone: (run: Run) => void }) {
 
   useEffect(() => {
     alive.current = true;
-    if (isLocal) fetch('/api/health').then((r) => r.ok && r.json()).then((h) => alive.current && setReady(!!h?.ok)).catch(() => {});
     return () => { alive.current = false; };
   }, []);
 
@@ -29,39 +26,35 @@ export function Upload({ onDone }: { onDone: (run: Run) => void }) {
     try {
       const form = new FormData();
       form.append('file', file);
-      const reply = await fetch('/api/runs', { method: 'POST', body: form });
-      const body = await reply.json();
-      if (!reply.ok) throw new Error(body.detail);
+      const { id } = await call<{ id: string }>('/api/runs', { method: 'POST', body: form });
       for (;;) {
         await new Promise((r) => setTimeout(r, 1000));
         if (!alive.current) return;
-        const r = await fetch(`/api/runs/${body.id}`);
-        const run = await r.json();
-        if (!r.ok) throw new Error(run.detail);
+        const run = await call<{ status: string; steps: Step[]; error: string; result: Run }>(`/api/runs/${id}`);
         setSteps(run.steps);
         if (run.status === 'failed') throw new Error(run.error);
         if (run.status === 'done') {
-          onDone({ ...run.result, id: body.id, paper: { title: file.name.replace(/\.pdf$/i, '') } });
+          onDone(id, { ...run.result, paper: { title: file.name.replace(/\.pdf$/i, '') } });
           break;
         }
       }
     } catch (e) {
-      if (alive.current) setProblem(e instanceof TypeError ? 'The local server stopped answering. Start it again, then retry.' : (e as Error).message);
+      if (alive.current) setProblem((e as Error).message);
     } finally {
       if (alive.current) setBusy(false);
     }
   };
 
   return (
-    <section className="yours" id="yours">
+    <div className="yours" id="yours">
       <div>
-        <h2>Use your paper</h2>
+        <h3>Use your paper</h3>
         <p>
           The generated code runs on your own computer, in a temporary folder. That is why uploads
           work only in your own copy, not on a public page.
         </p>
       </div>
-      {ready ? (
+      {live ? (
         <div>
           <label
             className={`drop${over ? ' over' : ''}${busy ? ' busy' : ''}`}
@@ -75,7 +68,6 @@ export function Upload({ onDone }: { onDone: (run: Run) => void }) {
             <span>{busy ? 'This takes a few minutes. Keep this page open.' : 'Or drop it here. Up to 25 MB.'}</span>
           </label>
           {problem && <p className="problem" role="alert">{problem}</p>}
-          {steps.length > 0 && <StepBars steps={steps} />}
         </div>
       ) : (
         <pre className="commands" tabIndex={0} aria-label="Commands to run it yourself">{`git clone https://github.com/Aspect022/Research2Text
@@ -87,6 +79,7 @@ python src/api.py
 
 # then open http://localhost:8000`}</pre>
       )}
-    </section>
+      {steps.length > 0 && <Agents steps={steps} />}
+    </div>
   );
 }

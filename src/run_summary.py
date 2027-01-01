@@ -21,10 +21,14 @@ FILE_ORDER = {"model.py": 0, "train.py": 1, "utils.py": 2, "requirements.txt": 1
 
 
 
-def _hide_paths(text: str) -> str:
+def hide_paths(text: str) -> str:
     """Take the temporary folder and the home folder out of what the code printed."""
     text = re.sub(r"[^\s\"']*r2t_(?:sandbox|docker)_\w+[\\/]", "", text)
     return text.replace(str(Path.home()), "~")
+
+
+def sort_files(files: List[Dict[str, str]]) -> List[Dict[str, str]]:
+    return sorted(files, key=lambda f: FILE_ORDER.get(f["path"], 9))
 
 
 def summarize_steps(events: List[Dict[str, Any]], finished: bool = False) -> List[Dict[str, Any]]:
@@ -77,15 +81,15 @@ def summarize_run(result: Dict[str, Any], events: List[Dict[str, Any]],
             for e in stages.get("equations", []) if e.get("success")
         ],
         "graph": {k: data("knowledge_graph").get(k, []) for k in ("nodes", "edges")},
-        "files": sorted(code.get("files", []), key=lambda f: FILE_ORDER.get(f["path"], 9)),
+        "files": sort_files(code.get("files", [])),
         "fromTemplate": bool(code.get("from_template")),
         "test": {
             "ran": bool(execution),
             "passed": bool(execution.get("success")),
             "attempts": execution.get("attempts", 0),
             "entry": execution.get("entry_point"),
-            "output": _hide_paths(execution.get("stdout") or ""),
-            "failures": [_hide_paths(f) for f in execution.get("failures", [])],
+            "output": hide_paths(execution.get("stdout") or ""),
+            "failures": [hide_paths(f) for f in execution.get("failures", [])],
         },
         "errors": result.get("errors", []),
     }

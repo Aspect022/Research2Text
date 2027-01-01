@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Spread } from './Spread';
-import { RunReport, StepBars } from './RunReport';
+import { RunReport } from './RunReport';
+import { Agents, time } from './Agents';
+import { Understand } from './Understand';
+import { Innovate } from './Innovate';
 import { Upload } from './Upload';
-import { Ask } from './Ask';
+import { serverIsThere } from './api';
 import type { Example, Run } from './types';
 
 const REPO = 'https://github.com/Aspect022/Research2Text';
@@ -12,9 +15,12 @@ export default function App() {
   const [current, setCurrent] = useState<string>('');
   const [runs, setRuns] = useState<Record<string, Run>>({});
   const [error, setError] = useState('');
+  const [live, setLive] = useState<boolean>();
+  const [yoursId, setYoursId] = useState('');
   const resultRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    serverIsThere().then(setLive);
     fetch('/examples/index.json')
       .then((r) => r.json())
       .then((list: Example[]) => {
@@ -38,7 +44,8 @@ export default function App() {
     if (id !== 'yours') history.replaceState(null, '', `?paper=${id}`);
   };
 
-  const showUpload = useCallback((run: Run) => {
+  const showUpload = useCallback((id: string, run: Run) => {
+    setYoursId(id);
     setRuns((all) => ({ ...all, yours: run }));
     setCurrent('yours');
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,7 +63,9 @@ export default function App() {
       <header className="bar">
         <a className="name" href="#top">Research2Text</a>
         <nav>
-          <a href="#yours">Use your paper</a>
+          <a href="#understand">Understand</a>
+          <a href="#recreate">Recreate</a>
+          <a href="#innovate">Innovate</a>
           <a href={REPO}>GitHub</a>
         </nav>
       </header>
@@ -65,12 +74,18 @@ export default function App() {
         <section className="opening">
           <h1>Research papers in. Running code out.</h1>
           <p>
-            Research2Text reads a paper, finds the method, writes it as PyTorch code, then runs that
-            code and repairs it when it breaks.
+            Ask questions across several papers. Turn a paper into PyTorch code that runs. Then improve
+            that code with ideas from newer papers.
           </p>
         </section>
 
-        <section className="result" ref={resultRef} aria-label="Paper and code">
+        {live !== undefined && <Understand live={live} refresh={Object.keys(runs).includes('yours') ? 1 : 0} />}
+
+        <section className="part" id="recreate" ref={resultRef}>
+          <div className="intro">
+            <h2>Recreate</h2>
+            <p>Nine agents work in a row. They read the paper, find the method, write it as code, then run that code and repair it when it breaks.</p>
+          </div>
           <div className="picker" role="group" aria-label="Choose a paper">
             {tabs.map((t) => (
               <button key={t.id} aria-pressed={t.id === current} onClick={() => choose(t.id)}>
@@ -81,26 +96,18 @@ export default function App() {
           </div>
           {error && <p className="problem" role="alert">{error}</p>}
           {run ? <Spread key={current} run={run} /> : !error && <div className="spread waiting" aria-busy="true" />}
+
+          {run && (
+            <>
+              <h3 className="how-made">How the agents made it, in {time(run.steps.reduce((n, s) => n + s.seconds, 0))}</h3>
+              <Agents key={current} steps={run.steps} run={run} />
+              <RunReport run={run} />
+            </>
+          )}
+          <Upload live={!!live} onDone={showUpload} />
         </section>
 
-        {run && <RunReport run={run} />}
-
-        {run?.id && <Ask key={run.id} id={run.id} />}
-
-        {run && (
-          <section className="time">
-            <div>
-              <h2>Where the time went</h2>
-              <p>
-                Each step is a separate agent. Loading the language
-                model, writing the code and running it take most of the time.
-              </p>
-            </div>
-            <StepBars steps={run.steps} />
-          </section>
-        )}
-
-        <Upload onDone={showUpload} />
+        {run && live !== undefined && <Innovate key={`${current}${live}`} id={current === 'yours' ? yoursId : current} run={run} live={live} />}
 
         <section className="limits">
           <h2>What to expect</h2>
@@ -112,6 +119,10 @@ export default function App() {
             <div>
               <dt>The test run is small</dt>
               <dd>The test uses a small version of the model. The paper’s own sizes are kept in the config.</dd>
+            </div>
+            <div>
+              <dt>An idea is not a result</dt>
+              <dd>Innovate shows that a change works in the code. One short run on made-up data cannot tell you that it is better.</dd>
             </div>
             <div>
               <dt>Read it before you use it</dt>

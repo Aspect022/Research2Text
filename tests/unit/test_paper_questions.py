@@ -37,19 +37,24 @@ def test_keeps_a_quote_only_when_the_paper_says_it():
     assert checked_quote(None, PAPER) is None
 
 
+PAPERS = [{"title": "ResNet", "text": PAPER}]
+
+
 def test_answers_with_a_checked_quote():
-    router = Router({"found": True, "answer": "256 images.", "quote": "We use SGD with a mini-batch size of 256."})
-    result = answer_question(PAPER, "What was the batch size?", router)
-    assert result["found"] and result["quote"]
+    router = Router({"found": True, "answer": "256 images.", "quotes": [{"paper": 1, "quote": "We use SGD with a mini-batch size of 256."}]})
+    result = answer_question(PAPERS, "What was the batch size?", router)
+    assert result["found"]
+    assert result["quotes"] == [{"paper": "ResNet", "quote": "We use SGD with a mini-batch size of 256."}]
     assert "256" in router.sent
 
 
 def test_says_when_the_paper_has_no_answer():
-    result = answer_question(PAPER, "Who won?", Router({"found": False, "answer": "The paper does not say.", "quote": "x"}))
-    assert not result["found"] and result["quote"] is None
+    reply = {"found": False, "answer": "The paper does not say.", "quotes": [{"paper": 1, "quote": "We use SGD with a mini-batch size of 256."}]}
+    result = answer_question(PAPERS, "Who won?", Router(reply))
+    assert not result["found"] and result["quotes"] == []
 
 
 @pytest.mark.parametrize("reply", [{}, [], {"answer": ""}, {"answer": 5}])
 def test_reports_an_empty_reply(reply):
     with pytest.raises(RuntimeError):
-        answer_question(PAPER, "Why?", Router(reply))
+        answer_question(PAPERS, "Why?", Router(reply))

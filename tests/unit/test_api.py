@@ -48,20 +48,67 @@ def test_run_from_start_to_finish(client):
         pass
 
 
-def test_answers_a_question_about_the_paper(client, monkeypatch):
+@pytest.fixture(autouse=True)
+def empty(monkeypatch):
+    for name in ("runs", "papers", "ideas"):
+        monkeypatch.setattr(api, name, {})
+
+
+def wait():
+    with api.busy:
+        pass
+
+
+def test_answers_a_question_about_a_finished_paper(client, monkeypatch):
     class Router:
         def chat_json(self, role, messages):
-            return {"found": True, "answer": "256 images.", "quote": "a batch size of 256 images"}
+            return {"found": True, "answer": "256 images.", "quotes": [{"paper": 1, "quote": "a batch size of 256 images"}]}
 
     monkeypatch.setattr(api, "LLMRouter", Router)
     run_id = client.post("/api/runs", files={"file": ("a.pdf", b"%PDF")}).json()["id"]
-    with api.busy:  # wait for the run to end
-        pass
-    reply = client.post(f"/api/runs/{run_id}/ask", json={"question": "What batch size?"})
-    assert reply.json()["answer"] == "256 images."
-    assert reply.json()["quote"] == "a batch size of 256 images"
-    assert client.post(f"/api/runs/{run_id}/ask", json={"question": "x" * 500}).status_code == 422
-    assert client.post("/api/runs/nope/ask", json={"question": "What batch size?"}).status_code == 404
+    wait()
+    assert client.get("/api/papers").json()[0]["id"] == run_id
+    reply = client.post("/api/ask", json={"question": "What batch size?", "papers": [run_id, "gone"]})
+    assert reply.json()["quotes"] == [{"paper": "a", "quote": "a batch size of 256 images"}]
+    assert client.post("/api/ask", json={"question": "x" * 500, "papers": [run_id]}).status_code == 422
+    assert client.post("/api/ask", json={"question": "What batch size?", "papers": ["nope"]}).status_code == 404
+    assert client.delete(f"/api/papers/{run_id}").status_code == 204
+    assert client.get("/api/papers").json() == []
+
+
+def test_adds_a_paper_without_writing_code(client, monkeypatch):
+    monkeypatch.setattr(api.IngestAgent, "_extract", lambda self, path, name: {"text": "word " * 100})
+    reply = client.post("/api/papers", files={"file": ("My_first  paper.pdf", b"%PDF")})
+    assert reply.status_code == 201
+    assert (reply.json()["title"], reply.json()["words"]) == ("My first paper", 100)
+    monkeypatch.setattr(api.IngestAgent, "_extract", lambda self, path, name: {"text": ""})
+    assert client.post("/api/papers", files={"file": ("scan.pdf", b"%PDF")}).status_code == 422
+
+
+def test_finds_ideas_and_builds_one(client, monkeypatch):
+    monkeypatch.setattr(api, "suggest_ideas", lambda run, router, search: {"papers": [{"title": "New"}], "ideas": [{"id": 1, "paper": 1}]})
+    monkeypatch.setattr(api, "apply_idea", lambda run, idea, paper, router, on_step: {"idea": idea["id"], "from": paper["title"]})
+    run_id = client.post("/api/runs", files={"file": ("a.pdf", b"%PDF")}).json()["id"]
+    wait()
+    assert client.post(f"/api/runs/{run_id}/ideas/1").status_code == 404  # no ideas yet
+    assert client.post(f"/api/runs/{run_id}/ideas").status_code == 202
+    wait()
+    assert client.post(f"/api/runs/{run_id}/ideas/1").status_code == 202
+    wait()
+    state = client.get(f"/api/runs/{run_id}/ideas").json()
+    assert state["step"] is None and state["applied"]["1"]["from"] == "New"
+
+
+def test_says_why_ideas_failed(client, monkeypatch):
+    def fail(*_):
+        raise RuntimeError("The paper search found nothing.")
+
+    monkeypatch.setattr(api, "suggest_ideas", fail)
+    assert client.post("/api/runs/transformer/ideas").status_code == 202  # a saved example
+    wait()
+    assert client.get("/api/runs/transformer/ideas").json()["error"] == "The paper search found nothing."
+    for bad in ("nope", "index"):
+        assert client.post(f"/api/runs/{bad}/ideas").status_code == 404
 
 
 def test_refuses_files_that_are_not_pdfs(client):

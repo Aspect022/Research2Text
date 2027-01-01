@@ -1,0 +1,82 @@
+{
+ "papers": [
+  {
+   "id": "32d2c89a2abb",
+   "title": "Attention Is All You Need",
+   "words": 6095
+  },
+  {
+   "id": "4a7128399702",
+   "title": "Vision Transformer",
+   "words": 10594
+  },
+  {
+   "id": "484fea58667c",
+   "title": "MLP-Mixer",
+   "words": 8542
+  }
+ ],
+ "answers": [
+  {
+   "question": "What problem does each paper solve?",
+   "answer": "Attention Is All You Need tackles the slowness of recurrent models in tasks like translation, whose step-by-step processing prevents parallelization within a sequence, by proposing the attention-only Transformer. Vision Transformer addresses the limited use of Transformers in computer vision and its reliance on convolutional networks (CNNs), applying a pure Transformer to image patches for classification. MLP-Mixer asks whether vision needs convolutions or attention at all, and shows neither is necessary using an architecture built only from multi-layer perceptrons (simple fully connected networks).",
+   "found": true,
+   "quotes": [
+    {
+     "paper": "Attention Is All You Need",
+     "quote": "This inherently sequential nature precludes parallelization within training examples, which becomes critical at longer sequence lengths, as memory constraints limit batching across examples."
+    },
+    {
+     "paper": "Vision Transformer",
+     "quote": "We show that this reliance on CNNs is not necessary and a pure transformer applied directly to sequences of image patches can perform very well on image classiﬁcation tasks."
+    },
+    {
+     "paper": "MLP-Mixer",
+     "quote": "In this paper we show that while convolutions and attention are both sufﬁcient for good performance, neither of them are necessary."
+    }
+   ]
+  },
+  {
+   "question": "How do their methods differ?",
+   "answer": "Attention Is All You Need proposes the Transformer, an encoder-decoder network based solely on attention, with no recurrence or convolutions. Vision Transformer splits an image into fixed-size patches, embeds them with position information, and feeds the sequence to a standard Transformer encoder, adding a classification token. MLP-Mixer also works on image patches but uses neither convolutions nor self-attention, relying on MLPs that alternately mix information across patches and across channels. The main tasks also differ: the first paper focuses on machine translation (and also tests parsing), while Vision Transformer and MLP-Mixer target image classification.",
+   "found": true,
+   "quotes": [
+    {
+     "paper": "Attention Is All You Need",
+     "quote": "We propose a new simple network architecture, the Transformer,\nbased solely on attention mechanisms, dispensing with recurrence and convolutions\nentirely."
+    },
+    {
+     "paper": "Vision Transformer",
+     "quote": "We split an image into ﬁxed-size patches, linearly embed each of them,\nadd position embeddings, and feed the resulting sequence of vectors to a standard Transformer\nencoder."
+    },
+    {
+     "paper": "MLP-Mixer",
+     "quote": "MLP-Mixer contains two types of layers: one with MLPs applied independently to\nimage patches (i.e. “mixing” the per-location features), and one with MLPs applied\nacross patches (i.e. “mixing” spatial information)."
+    }
+   ]
+  },
+  {
+   "question": "Which paper drops attention, and what does it use instead?",
+   "answer": "MLP-Mixer drops attention, and convolutions too. It uses only multi-layer perceptrons (MLPs): one kind mixes information across image patches (spatial locations), and the other works on each patch separately to mix its features. By contrast, Attention Is All You Need relies on attention and drops recurrence and convolutions. Vision Transformer shows that relying on convolutional networks is not necessary, applying a pure transformer to image patches.",
+   "found": true,
+   "quotes": [
+    {
+     "paper": "MLP-Mixer",
+     "quote": "We present\nMLP-Mixer, an architecture based exclusively on multi-layer perceptrons (MLPs)."
+    },
+    {
+     "paper": "MLP-Mixer",
+     "quote": "MLP-Mixer contains two types of layers: one with MLPs applied independently to\nimage patches (i.e. “mixing” the per-location features), and one with MLPs applied\nacross patches (i.e. “mixing” spatial information)."
+    },
+    {
+     "paper": "Attention Is All You Need",
+     "quote": "We propose a new simple network architecture, the Transformer,\nbased solely on attention mechanisms, dispensing with recurrence and convolutions\nentirely."
+    },
+    {
+     "paper": "Vision Transformer",
+     "quote": "We show that this reliance on CNNs is not necessary\nand a pure transformer applied directly to sequences of image patches can perform\nvery well on image classiﬁcation tasks."
+    }
+   ]
+  }
+ ]
+}
