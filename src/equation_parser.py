@@ -44,6 +44,7 @@ def _tidy(text: str) -> str:
     text = re.sub(r"\\[lr]Vert\b", r"\\|", re.sub(r"\\[lr]vert\b", "|", text))
     for sign, name in (("−", "-"), ("·", r"\cdot "), ("×", r"\times "), ("⊙", r"\odot "), ("√", r"\sqrt "), ("‖", r"\|"), ("**", "^")):
         text = text.replace(sign, name)
+    text = re.sub(r"\\Delta\s*([a-z])(?![A-Za-z])", r"\\mathrm{\\Delta \1}", text)  # a step in t, not Delta times t
     return text.strip().strip("$").strip().rstrip(".,;").strip()
 
 
@@ -64,8 +65,8 @@ class _Parser:
         self.labels: Dict[str, str] = {}  # function -> its subscript and superscript
         # With matrices, the order of a product matters.
         self.ordered = bool(_ORDERED.search(text))
-        # If "e_s" and "e^t" occur together, "e" is a variable and not Euler's number.
-        self.e_is_a_variable = bool(re.search(r"(?<![A-Za-z\\])e\s*_", text))
+        # If "e_s" or "e^t_s" occurs, "e" is a variable and not Euler's number.
+        self.e_is_a_variable = bool(re.search(r"(?<![A-Za-z\\])e\s*(?:\^\s*(?:\w|\{[^{}]*\})\s*)?_", text))
 
     # ── Reading tokens ──
 

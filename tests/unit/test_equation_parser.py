@@ -26,6 +26,8 @@ from equation_parser import to_sympy
     (r"h_4 = L_4(f^d_4)", "Eq(h_4, L_4(f_4^d))"),
     (r"\hat{h}^t = \mathrm{MLP}(h^t)", "Eq(h_hat^t, MLP(h^t))"),
     (r"e^{t} = e_s^{t} + 1", "Eq(e^t, e_s^t + 1)"),
+    (r"e^t = e^t_s + e^{-x_i}", "Eq(e^t, e_s^t + e**(-x_i))"),
+    (r"y = e^{-\gamma \Delta t_i}", "Eq(y, exp(-Deltat_i*gamma))"),
     (r"X_{low} = \mathrm{DCT}^{-1}(Y)", "Eq(X_low, DCT^-1(Y))"),
     (r"y = x^n + \gamma^t", "Eq(y, gamma**t + x**n)"),
     # brackets after a name: arguments, unless they hold a sum
