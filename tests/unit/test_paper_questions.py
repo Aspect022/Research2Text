@@ -58,3 +58,14 @@ def test_says_when_the_paper_has_no_answer():
 def test_reports_an_empty_reply(reply):
     with pytest.raises(RuntimeError):
         answer_question(PAPERS, "Why?", Router(reply))
+
+
+def test_how_well_finds_the_results():
+    filler = "The images of every leaf were resized and the background was removed before any other step. " * 12
+    text = (filler + "\n\n") * 12 + "The classifier reached an accuracy of 72.27 % on the held-out test set.\n\n" + (filler + "\n\n") * 12
+    assert any("72.27" in p for p in find_passages(text, "How well did it do?", 4))
+
+
+def test_the_abstract_is_always_sent():
+    text = "A long title. " + "Names and addresses. " * 45 + "Abstract. We reach 91 %. " + "Other words here. " * 600
+    assert any("91 %" in p for p in find_passages(text, "Who paid for it?", 3))

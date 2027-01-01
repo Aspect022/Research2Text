@@ -12,6 +12,9 @@ _COMMON = set(
     "a an and are as at be by can did do does for from how i in is it its of on or that the their they this to "
     "used use using was we were what when where which who why will with paper authors".split()
 )
+# "How well did it do?" shares no word with "achieved 72% accuracy", so these questions also look for the words of results.
+_ASKS_RESULTS = re.compile(r"\b(how (well|good|accurate)|perform\w*|results?|scores?|better|best|worse|worst|works? well)\b", re.I)
+_RESULT_WORDS = "accuracy achieved f1 auc precision recall error performance highest best"
 
 def _words(text: str) -> List[str]:
     # A plural and its singular count as the same word.
@@ -34,22 +37,26 @@ def split_passages(text: str) -> List[str]:
 
 
 def find_passages(text: str, question: str, count: int = PASSAGES_SENT) -> List[str]:
-    """The opening of the paper, plus the passages that share the most telling words with the question (BM25)."""
+    """The opening of the paper with its abstract, plus the passages that share the most telling words with the question (BM25)."""
     passages = split_passages(text)
     counts = [Counter(_words(p)) for p in passages]
     average = sum(sum(c.values()) for c in counts) / max(len(counts), 1) or 1
 
+    wanted = set(_words(f"{question} {_RESULT_WORDS}" if _ASKS_RESULTS.search(question) else question))
+
     def score(c: Counter) -> float:
         total, length = 0.0, sum(c.values())
-        for word in set(_words(question)):
+        for word in wanted:
             having = sum(1 for other in counts if word in other)
             if c[word]:
                 rarity = math.log(1 + (len(counts) - having + 0.5) / (having + 0.5))
                 total += rarity * c[word] * 2.5 / (c[word] + 1.5 * (0.25 + 0.75 * length / average))
         return total
 
-    best = sorted(range(1, len(passages)), key=lambda i: score(counts[i]), reverse=True)[:count - 1]
-    return [passages[i] for i in sorted([0, *best])] if passages else []
+    opening = list(range(min(2, max(1, count - 1), len(passages))))
+    rest = range(len(opening), len(passages))
+    best = sorted(rest, key=lambda i: score(counts[i]), reverse=True)[:count - len(opening)]
+    return [passages[i] for i in sorted([*opening, *best])]
 
 
 def _plain(text: str) -> str:
