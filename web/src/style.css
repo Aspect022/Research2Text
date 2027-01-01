@@ -118,6 +118,23 @@ mark { background: var(--pen); color: var(--ink); }
 .steps .running i { background: var(--pen); animation: work 1.4s ease-in-out infinite alternate; }
 @keyframes work { from { opacity: 0.45; } }
 
+/* ask the paper */
+.ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 1.6rem var(--gap); padding-block: clamp(3.5rem, 8vw, 6.5rem) 0; align-items: start; }
+.ask h2 + p { margin-top: 0.9rem; }
+.ask form { display: flex; gap: 0.6rem; }
+.ask input { flex: 1; min-width: 0; font: inherit; color: inherit; padding: 0.8rem 1rem; background: var(--page); border: 1px solid #7d9189; border-radius: 0.6rem; }
+.ask input::placeholder { color: var(--soft); opacity: 1; }
+.ask form button { padding: 0.8rem 1.5rem; border-radius: 0.6rem; background: var(--ink); color: #fff; font-weight: 600; }
+.ask form button:disabled { background: #5f7068; cursor: default; }
+.ask .ideas { display: flex; flex-wrap: wrap; gap: 0.3rem 1.3rem; margin-top: 0.5rem; }
+.ask .ideas button { padding: 0.5rem 0; text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+.ask .answers { display: grid; gap: 1.8rem; margin-top: 1.6rem; }
+.ask .answers h3 { font-size: 1.1rem; letter-spacing: 0; line-height: 1.35; margin-bottom: 0.4rem; }
+.ask blockquote { margin: 0.9rem 0 0; max-width: 62ch; }
+.ask blockquote span { display: block; color: var(--soft); font-size: 0.92rem; margin-bottom: 0.15rem; }
+.ask blockquote mark { background: #ffe04a66; padding: 0.1em 0.25em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.ask .problem { margin-top: 1rem; }
+
 /* your paper */
 .drop { display: grid; gap: 0.2rem; place-items: center; text-align: center; padding: 3.2rem 1.5rem; background: var(--page); border: 2px dashed #7d9189; border-radius: 0.8rem; cursor: pointer; position: relative; }
 .drop:hover, .drop.over { border-color: var(--ink); background: #fffbe0; }
@@ -138,7 +155,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.
 
 @media (max-width: 860px) {
   :root { font-size: 100%; }
-  .opening, .report, .time, .yours, .limits dl > div { grid-template-columns: minmax(0, 1fr); }
+  .opening, .report, .time, .ask, .yours, .limits dl > div { grid-template-columns: minmax(0, 1fr); }
   .spread { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; height: auto; min-height: 0; border-radius: 0 0 0.8rem 0.8rem; }
   .spread.waiting { height: 60rem; background: var(--page); }
   .paper { overflow: visible; }

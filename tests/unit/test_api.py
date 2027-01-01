@@ -22,6 +22,7 @@ class FakeOrchestrator:
         for state in ("running", "done"):
             self.on_event({"agent": "ingest", "state": state, "seconds": 0.1})
         return {"paper_base": paper_base, "errors": [], "stages": {
+            "ingestion": {"data": {"text": "We train with a batch size of 256 images."}},
             "code_generation": {"data": {"files": [{"path": "model.py", "content": "x = 1"}]}}}}
 
 
@@ -45,6 +46,22 @@ def test_run_from_start_to_finish(client):
     assert run["steps"][0]["state"] == "done"
     with api.busy:  # the lock was given back
         pass
+
+
+def test_answers_a_question_about_the_paper(client, monkeypatch):
+    class Router:
+        def chat_json(self, role, messages):
+            return {"found": True, "answer": "256 images.", "quote": "a batch size of 256 images"}
+
+    monkeypatch.setattr(api, "LLMRouter", Router)
+    run_id = client.post("/api/runs", files={"file": ("a.pdf", b"%PDF")}).json()["id"]
+    with api.busy:  # wait for the run to end
+        pass
+    reply = client.post(f"/api/runs/{run_id}/ask", json={"question": "What batch size?"})
+    assert reply.json()["answer"] == "256 images."
+    assert reply.json()["quote"] == "a batch size of 256 images"
+    assert client.post(f"/api/runs/{run_id}/ask", json={"question": "x" * 500}).status_code == 422
+    assert client.post("/api/runs/nope/ask", json={"question": "What batch size?"}).status_code == 404
 
 
 def test_refuses_files_that_are_not_pdfs(client):

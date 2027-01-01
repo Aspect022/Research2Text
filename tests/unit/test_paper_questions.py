@@ -1,0 +1,55 @@
+import pytest
+
+from paper_questions import PASSAGE_CHARS, answer_question, checked_quote, find_passages, split_passages
+
+FILLER = "Images are shown to the network in random order. " * 120
+PAPER = ("We present a residual learning framework. " + FILLER
+         + "We use SGD with a mini-batch size of 256. The learn-\ning rate starts from 0.1. " + FILLER)
+
+
+class Router:
+    def __init__(self, reply):
+        self.reply = reply
+
+    def chat_json(self, role, messages):
+        self.sent = messages[-1]["content"]
+        return self.reply
+
+
+def test_finds_the_passage_that_holds_the_answer():
+    found = find_passages(PAPER, "What mini-batch size did they use?", count=2)
+    assert len(found) == 2
+    assert "residual learning" in found[0]
+    assert "256" in found[1]
+
+
+def test_passages_stay_short_and_keep_all_text():
+    passages = split_passages(PAPER + "x" * 3000)
+    assert max(map(len, passages)) <= PASSAGE_CHARS + 1
+    assert sum(p.count("x") for p in passages) >= 3000
+    assert find_passages("", "Anything?") == []
+
+
+def test_keeps_a_quote_only_when_the_paper_says_it():
+    assert checked_quote("The learning rate starts from 0.1.", PAPER)
+    assert checked_quote("The learning rate starts from 0.5.", PAPER) is None
+    assert checked_quote("We", PAPER) is None
+    assert checked_quote(None, PAPER) is None
+
+
+def test_answers_with_a_checked_quote():
+    router = Router({"found": True, "answer": "256 images.", "quote": "We use SGD with a mini-batch size of 256."})
+    result = answer_question(PAPER, "What was the batch size?", router)
+    assert result["found"] and result["quote"]
+    assert "256" in router.sent
+
+
+def test_says_when_the_paper_has_no_answer():
+    result = answer_question(PAPER, "Who won?", Router({"found": False, "answer": "The paper does not say.", "quote": "x"}))
+    assert not result["found"] and result["quote"] is None
+
+
+@pytest.mark.parametrize("reply", [{}, [], {"answer": ""}, {"answer": 5}])
+def test_reports_an_empty_reply(reply):
+    with pytest.raises(RuntimeError):
+        answer_question(PAPER, "Why?", Router(reply))

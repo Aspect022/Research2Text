@@ -74,8 +74,10 @@ Then add it to `web/public/examples/index.json`.
 
 ## Ask questions about papers
 
-The older Streamlit app can also search your papers and answer questions about them. Start it with
-`streamlit run src/app_streamlit.py`. See the [Streamlit guide](docs/STREAMLIT_GUIDE.md).
+After your own paper is done, you can ask questions about it on the same page. The answer comes only from the
+paper's text, and it shows the sentence it is based on. The server checks that the sentence is really in the paper.
+
+The older Streamlit app can search across several papers. Start it with `streamlit run src/app_streamlit.py`. See the [Streamlit guide](docs/STREAMLIT_GUIDE.md).
 
 ## Tests
 

@@ -41,7 +41,7 @@ export function Upload({ onDone }: { onDone: (run: Run) => void }) {
         setSteps(run.steps);
         if (run.status === 'failed') throw new Error(run.error);
         if (run.status === 'done') {
-          onDone({ ...run.result, paper: { title: file.name.replace(/\.pdf$/i, '') } });
+          onDone({ ...run.result, id: body.id, paper: { title: file.name.replace(/\.pdf$/i, '') } });
           break;
         }
       }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Spread } from './Spread';
 import { RunReport, StepBars } from './RunReport';
 import { Upload } from './Upload';
+import { Ask } from './Ask';
 import type { Example, Run } from './types';
 
 const REPO = 'https://github.com/Aspect022/Research2Text';
@@ -83,6 +84,8 @@ export default function App() {
         </section>
 
         {run && <RunReport run={run} />}
+
+        {run?.id && <Ask key={run.id} id={run.id} />}
 
         {run && (
           <section className="time">

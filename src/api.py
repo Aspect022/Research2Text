@@ -21,11 +21,13 @@ import uvicorn
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
 sys.path.insert(0, str(Path(__file__).parent))
 
 from agents.orchestrator import Orchestrator
-from llm_router import LLM_PROVIDER
+from llm_router import LLM_PROVIDER, LLMRouter
+from paper_questions import MAX_QUESTION_CHARS, answer_question
 from run_summary import summarize_run, summarize_steps
 
 HOST, PORT = "127.0.0.1", int(os.getenv("PORT", "8000"))
@@ -60,6 +62,7 @@ def _work(run_id: str, pdf: Path, name: str) -> None:
     try:
         result = Orchestrator(on_event=run["events"].append).process_paper(pdf_path=pdf, paper_base=name)
         summary = summarize_run(result, run["events"])
+        run["text"] = ((result["stages"].get("ingestion") or {}).get("data") or {}).get("text") or ""
         if summary["files"]:
             run.update(result=summary, status="done")
         else:
@@ -111,6 +114,23 @@ def get_run(run_id: str):
         "error": run.get("error"),
         "result": run["result"],
     }
+
+
+class Question(BaseModel):
+    question: str = Field(min_length=3, max_length=MAX_QUESTION_CHARS)
+
+
+@app.post("/api/runs/{run_id}/ask")
+def ask(run_id: str, body: Question):
+    run = runs.get(run_id)
+    if not run:
+        raise HTTPException(404, "This paper is no longer open. Upload it again to ask about it.")
+    if not run.get("text"):
+        raise HTTPException(409, "There is no text from this paper to answer from.")
+    try:
+        return answer_question(run["text"], body.question.strip(), LLMRouter())
+    except RuntimeError as exc:
+        raise HTTPException(502, str(exc))
 
 
 if WEB_BUILD.is_dir():

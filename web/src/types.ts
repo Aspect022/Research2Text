@@ -22,7 +22,11 @@ export type Method = {
   };
 };
 
+export type Answer = { question: string; answer: string; found: boolean; quote: string | null };
+
 export type Run = {
+  /** Set for a paper you uploaded, while the local server still has it. */
+  id?: string;
   paper: { title: string; authors?: string; year?: string; url?: string };
   steps: Step[];
   read: { characters: number; images: number; tables: number; chunks: number };
