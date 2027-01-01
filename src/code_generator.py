@@ -40,6 +40,7 @@ CRITICAL RULES:
 11. Use ONLY ASCII characters in code and print statements (e.g., use '->' instead of '→') to prevent UnicodeEncodeError in Windows.
 12. Keep the paper's own hyperparameters in a clearly named config. Running `python train.py` with no arguments must use a small demo config (same architecture, smaller sizes, at most 3 epochs) that finishes in under 60 seconds on a laptop CPU, and must print the loss for each epoch.
 13. Synthetic data must have a pattern the model can learn, so the loss goes down, and the output must say the data is synthetic.
+14. Never present a value as the paper's when the paper does not give it. Mark every setting listed as "not stated in the paper" with the comment `# not stated in the paper, our choice`, and do not call it the paper's in docstrings or print statements.
 
 OUTPUT FORMAT:
 Return ONLY a JSON array of file objects. No markdown, no explanation.
@@ -86,6 +87,11 @@ Generate these files:
 3. `utils.py` — Data loading, preprocessing, and helper functions
 
 Return ONLY a JSON array: [{{"path": "model.py", "content": "..."}}, ...]"""
+
+
+def _not_stated(value: str) -> str:
+    """A setting the paper leaves out, with the value we use instead."""
+    return f"not stated in the paper, use {value}"
 
 
 def generate_code(
@@ -137,11 +143,11 @@ def generate_code(
         attention_type=arch.attention_type or "None",
         key_components=", ".join(arch.key_components) if arch.key_components else "None",
         preprocessing=", ".join(arch.preprocessing) if arch.preprocessing else "Not specified",
-        optimizer=training.optimizer or "Adam (default)",
-        loss=training.loss or "CrossEntropyLoss (default)",
-        learning_rate=training.learning_rate or "0.001 (default)",
-        batch_size=training.batch_size or "32 (default)",
-        epochs=training.epochs or "10 (default)",
+        optimizer=training.optimizer or _not_stated("Adam"),
+        loss=training.loss or _not_stated("CrossEntropyLoss"),
+        learning_rate=training.learning_rate or _not_stated("0.001"),
+        batch_size=training.batch_size or _not_stated("32"),
+        epochs=training.epochs or _not_stated("10"),
         equations="\n".join(f"- {eq}" for eq in method.equations) if method.equations else "None specified",
         datasets=", ".join(method.datasets) if method.datasets else "No specific dataset mentioned (use synthetic data)",
         confidence_notes=confidence_notes,
