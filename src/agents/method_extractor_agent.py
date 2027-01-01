@@ -28,7 +28,7 @@ from typing import Any, Dict, List, Optional, Tuple
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from config import EXTRACTION_TEMPERATURE, MAX_TEXT_LENGTH_FOR_LLM, LOW_CONFIDENCE_THRESHOLD
 from llm_router import LLMRouter
-from method_extractor import find_method_sections, extract_method_entities
+from method_extractor import MethodText, extract_method_entities, read_method
 from schemas import ArchitectureDetail, ConfidenceScore, MethodStruct
 from rules import RuleLoader, load_rules_for_agent
 from .base import BaseAgent, AgentMessage, AgentResponse
@@ -47,14 +47,17 @@ Extract a JSON object with these fields. For each field, ONLY include values you
 {{
   "algorithm_name": "EXACT name of the primary algorithm/method as stated in the paper (e.g. 'CNN-BiLSTM with Attention Mechanism', NOT just 'Transformer')",
   "paper_summary": "2-3 sentence summary of what the paper proposes and how it works",
-  "equations": ["List of mathematical equations mentioned, in LaTeX or text form"],
+  "equations": ["The equations of the proposed method as LaTeX formulas, not their names"],
   "datasets": ["List of dataset names explicitly mentioned (e.g. 'CIFAR-10', 'FER2013', 'ImageNet')"],
   "training": {{
     "optimizer": "Optimizer name (e.g. 'Adam', 'SGD') or null",
     "loss": "Loss function name (e.g. 'CrossEntropyLoss', 'MSE') or null",
     "epochs": "Number of training epochs (integer) or null",
     "learning_rate": "Learning rate value (float) or null",
-    "batch_size": "Batch size (integer) or null"
+    "batch_size": "Batch size (integer) or null",
+    "weight_decay": "Weight decay (float) or null",
+    "schedule": "Learning rate schedule with its numbers, including warm-up, or null",
+    "details": ["Other settings of the proposed method with their values, e.g. 'beta2 = 0.99', 'EMA decay 0.95'"]
   }},
   "architecture": {{
     "layer_types": ["ORDERED list of all layer types in the model, e.g. ['Conv2D', 'BatchNorm', 'ReLU', 'MaxPool', 'BiLSTM', 'Attention', 'Dense']"],
@@ -76,7 +79,7 @@ CRITICAL RULES:
 2. If a value is NOT explicitly stated in the text, use null (not a guess).
 3. For algorithm_name: use the FULL name as the paper describes it (e.g. "CNN-BiLSTM with Attention" not just "CNN").
 4. For architecture.layer_types: list EVERY distinct layer type mentioned, in the order they appear in the model.
-5. For equations: include the exact mathematical expression as written.
+5. For equations: write each formula in LaTeX, e.g. "h = \\sigma(W x + b)". Never give only its name. PDF text breaks formulas apart, so put the pieces back together, and leave a formula out if you cannot tell what it says.
 6. For numerical values (epochs, learning_rate, batch_size), only include if a specific number is given."""
 
 
@@ -106,16 +109,35 @@ def _unwrap(value: Any) -> Any:
     return value
 
 
+# 2×10−4, 1e-4, 10^-4, 4,096 or 0.001. PDF text often loses the raised position: "2×10−4".
+_TEN = r"10\s*\^?\s*\{?\s*([-−–]\s*\d{1,2})\}?"
+_NUMBER = re.compile(
+    rf"(?<![\w.])(?:(\d+(?:\.\d+)?)\s*(?:×|x|\*|·|\\times|\\cdot)\s*{_TEN}|{_TEN}(?!\d)|"
+    r"(\d+(?:\.\d+)?)\s*[eE]\s*([-−–+]?\s*\d{1,2})(?!\w)|(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?|\.\d+))"
+)
+
+
+def _read_number(match: "re.Match[str]") -> float:
+    base, power, lone, mantissa, exponent, plain = match.groups()
+    if plain:
+        return float(plain.replace(",", ""))
+    sign = re.sub(r"[−–]", "-", re.sub(r"\s", "", power or lone or exponent))
+    return float(f"{base or mantissa or 1}e{sign}")
+
+
 def _as_number(value: Any, kind: type) -> Any:
-    """Turn a value such as "100,000 steps" or "1e-4" into a number, or None."""
+    """Turn a value such as "100,000 steps" or "2×10−4" into a number, or None."""
     if isinstance(value, bool) or value is None:
         return None
     if isinstance(value, (int, float)):
         return kind(value)
-    if re.search(r"[\^*/=(]", str(value)):
-        return None  # a formula, such as a learning rate schedule
-    match = re.search(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?", str(value).replace(",", ""))
-    return kind(float(match.group())) if match else None
+    text = str(value).strip()
+    match = _NUMBER.match(text)
+    if match and re.match(r"\s*(?:[*/×·^]|\\)", text[match.end():]):
+        match = None  # the start of a formula
+    if not match and not re.search(r"[\^*/=(]", text):  # a formula, such as a learning rate schedule
+        match = _NUMBER.search(text)
+    return kind(_read_number(match)) if match else None
 
 
 def normalize_extraction(data: Dict[str, Any]) -> Dict[str, Any]:
@@ -129,6 +151,9 @@ def normalize_extraction(data: Dict[str, Any]) -> Dict[str, Any]:
         out[field] = _as_text(out.get(field))
     for field in ("equations", "datasets", "references"):
         out[field] = texts(out.get(field))
+    # "\beta" with one backslash is valid JSON for a backspace and "eta". Put it back.
+    for read_as, letter in (("\b", "b"), ("\f", "f"), ("\t", "t"), ("\r", "r"), ("\n", "n")):
+        out["equations"] = [re.sub(read_as + r"(?=[a-zA-Z])", lambda _: "\\" + letter, e) for e in out["equations"]]
     for field in ("inputs", "outputs"):
         value = out.get(field)
         if isinstance(value, dict):
@@ -146,6 +171,12 @@ def normalize_extraction(data: Dict[str, Any]) -> Dict[str, Any]:
         "epochs": _as_number(epochs, int),
         "learning_rate": _as_number(training.get("learning_rate"), float),
         "batch_size": _as_number(training.get("batch_size"), int),
+        "weight_decay": _as_number(training.get("weight_decay"), float),
+        "schedule": _as_text(training.get("schedule")),
+        "details": texts(
+            [f"{k} = {_as_text(v)}" for k, v in training["details"].items()]
+            if isinstance(training.get("details"), dict) else training.get("details")
+        ),
     }
 
     arch = out.get("architecture") if isinstance(out.get("architecture"), dict) else {}
@@ -203,23 +234,30 @@ class MethodExtractorAgent(BaseAgent):
         try:
             method_text = text if text else "\n\n".join(chunks)
 
-            # Find method-specific sections
-            method_sections = find_method_sections(method_text)
-            focused_text = "\n\n".join(method_sections) if method_sections else method_text
+            # Choose what the model reads: the method, and the training settings given elsewhere
+            found = read_method(method_text)
+            logger.info(f"[MethodExtractor] {found.note}")
 
             # Try LLM extraction with confidence scoring
-            method_struct = self._extract_with_confidence(focused_text, method_text)
+            method_struct = self._extract_with_confidence(found, method_text)
 
             if method_struct is None:
                 # Fallback to heuristic extraction
                 logger.info("[MethodExtractor] LLM unavailable, using heuristic extraction")
                 method_struct = self._heuristic_with_confidence(method_text)
 
+            method_struct.confidence["method_text"] = ConfidenceScore(
+                score=found.score,
+                source="explicit" if found.found_by == "heading" else "inferred",
+                evidence=found.note,
+            )
+
             return AgentResponse(
                 success=True,
                 data={
                     "method_struct": method_struct.model_dump(),
-                    "method_sections": method_sections,
+                    "method_sections": found.sections if found.found_by != "nothing" else [],
+                    "method_text": found.text,
                     "overall_confidence": method_struct.overall_confidence(),
                     "low_confidence_fields": method_struct.low_confidence_fields(),
                 },
@@ -232,10 +270,10 @@ class MethodExtractorAgent(BaseAgent):
 
     # ─── LLM Extraction with Confidence ──────────────
 
-    def _extract_with_confidence(self, focused_text: str, full_text: str) -> Optional[MethodStruct]:
+    def _extract_with_confidence(self, found: MethodText, full_text: str) -> Optional[MethodStruct]:
         """Extract method information using LLM with confidence scoring."""
         # Step 1: Extract structured data via LLMRouter
-        raw_data = self._llm_extract(focused_text)
+        raw_data = self._llm_extract(found.text)
         if not raw_data:
             return None
 
@@ -298,7 +336,7 @@ Return ONLY valid JSON with these fields:
 - paper_summary
 - equations
 - datasets
-- training (optimizer, loss, epochs, learning_rate, batch_size)
+- training (optimizer, loss, epochs, learning_rate, batch_size, weight_decay, schedule, details)
 - architecture (layer_types, input_shape, output_shape, num_classes, hidden_dims, attention_type, preprocessing, key_components)
 - inputs
 - outputs
@@ -309,6 +347,8 @@ CRITICAL:
 2. Only extract explicitly stated information
 3. Use null for values not mentioned
 4. Return ONLY JSON, no markdown or explanation
+5. equations: a list of LaTeX strings, one for each formula of the proposed method, e.g. "h = \\\\sigma(W x + b)". Never give only a name such as "softmax attention". PDF text breaks formulas apart, so put the pieces back together, and leave a formula out if you cannot tell what it says
+6. training: use the settings of the proposed method, not those of a baseline. They are often in the passages from other parts of the paper. learning_rate, weight_decay, epochs and batch_size are plain numbers (2×10−4 is 0.0002). schedule is a short text with the warm-up and the decay. details is a list of other settings with their values, such as "beta2 = 0.99" or "EMA decay 0.95"
 """
         else:
             # Fallback to default prompt
@@ -374,7 +414,7 @@ CRITICAL:
         # Score training parameters
         training = data.get("training", {})
         if isinstance(training, dict):
-            for param in ["optimizer", "loss", "epochs", "learning_rate", "batch_size"]:
+            for param in ["optimizer", "loss", "epochs", "learning_rate", "batch_size", "weight_decay", "schedule"]:
                 value = training.get(param)
                 if value is not None:
                     score, evidence = self._score_training_param(param, value, source_text)
@@ -389,13 +429,13 @@ CRITICAL:
         if equations:
             eq_scores = []
             for eq in equations:
-                score, _ = self._score_string_field(eq, source_text)
+                score = self._score_equation(eq, source_text)
                 eq_scores.append(score)
             avg = sum(eq_scores) / len(eq_scores) if eq_scores else 0.0
             confidence["equations"] = ConfidenceScore(
                 score=avg,
                 source="explicit" if avg >= 0.85 else "inferred",
-                evidence=f"Found {len([s for s in eq_scores if s >= 0.85])}/{len(equations)} equations in text",
+                evidence=f"The symbols of {len([s for s in eq_scores if s >= 0.85])}/{len(equations)} equations are in the text",
             )
 
         # Score architecture details
@@ -443,35 +483,47 @@ CRITICAL:
         return 0.3, "Not found in source text — possibly inferred"
 
     def _score_training_param(self, param: str, value: Any, source_text: str) -> Tuple[float, Optional[str]]:
-        """Score a training parameter by searching for its value in text."""
-        if value is None:
-            return 0.0, None
+        """Score a training setting. A number only counts when it stands near the words for it."""
+        if isinstance(value, str):
+            return self._score_string_field(value, source_text)
 
-        text_lower = source_text.lower()
-        value_str = str(value)
+        words = {
+            "learning_rate": r"learning[\s-]*rates?|\blr\b|step size",
+            "batch_size": r"batch",
+            "epochs": r"epoch",
+            "weight_decay": r"weight[\s-]*decay",
+        }[param]
 
-        # Look for the number directly
-        if value_str in source_text:
-            return 1.0, f"Value '{value_str}' found directly in text"
+        def same(number: float) -> bool:
+            return abs(number - value) <= 1e-6 * max(abs(value), 1e-12)
 
-        # Look for common patterns
-        patterns = {
-            "learning_rate": [rf"learning[\s_-]*rate[\s:=of]*{re.escape(value_str)}", rf"lr[\s:=]*{re.escape(value_str)}"],
-            "batch_size": [rf"batch[\s_-]*size[\s:=of]*{re.escape(value_str)}"],
-            "epochs": [rf"{re.escape(value_str)}[\s]*epoch", rf"epoch[s]?[\s:=of]*{re.escape(value_str)}"],
-            "optimizer": [rf"{re.escape(value_str.lower())}"],
-            "loss": [rf"{re.escape(value_str.lower())}"],
-        }
+        for match in re.finditer(words, source_text, re.IGNORECASE):
+            start, end = max(0, match.start() - 100), match.end() + 150
+            near = re.sub(r"\s+", " ", source_text[start:end])
+            if any(same(_read_number(n)) for n in _NUMBER.finditer(near)):
+                return 1.0, f"...{near.strip()}..."
+        if any(same(_read_number(n)) for n in _NUMBER.finditer(source_text)):
+            return 0.4, f"{value} is in the paper, but not near the words for this setting"
+        return 0.3, f"Value '{value}' not found in text"
 
-        for pattern in patterns.get(param, []):
-            if re.search(pattern, text_lower, re.IGNORECASE):
-                return 1.0, f"Pattern match for {param}={value_str}"
-
-        # Numeric value found anywhere
-        if re.search(re.escape(value_str), source_text):
-            return 0.7, f"Value '{value_str}' found but context unclear"
-
-        return 0.3, f"Value '{value_str}' not found in text"
+    @staticmethod
+    def _score_equation(equation: str, source_text: str) -> float:
+        """LaTeX never matches PDF text letter by letter, so look for the symbols it uses."""
+        greek = dict(zip(
+            "alpha beta gamma delta epsilon varepsilon zeta eta theta kappa lambda mu nu xi pi rho sigma tau phi varphi chi psi omega".split(),
+            ["α", "β", "γ", "δ", "ϵε", "εϵ", "ζ", "η", "θ", "κ", "λ", "μµ", "ν", "ξ", "π", "ρ", "σ", "τ", "ϕφ", "φϕ", "χ", "ψ", "ω"],
+        ))
+        flat = re.sub(r"\s", "", source_text)
+        names = set()
+        for command, letters in re.findall(r"\\([A-Za-z]+)|([A-Za-z]{2,})", equation):
+            if command in greek:
+                names.add(greek[command])
+            elif len(letters) > 2:
+                names.add(letters)
+        if not names:
+            return 0.85 if re.search(r"[=+]", equation) else 0.3
+        seen = sum(name in flat if name.isascii() else any(c in flat for c in name) for name in names)
+        return 0.85 if seen >= 0.8 * len(names) else 0.6 if seen >= 0.5 * len(names) else 0.3
 
     # ─── Heuristic Fallback with Confidence ───────────
 

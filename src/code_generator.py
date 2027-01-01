@@ -15,7 +15,7 @@ import json
 import logging
 from typing import Any, Dict, List, Optional
 
-from config import CODE_GEN_TEMPERATURE
+from config import CODE_GEN_TEMPERATURE, MAX_TEXT_LENGTH_FOR_LLM
 from llm_router import LLMRouter
 from schemas import GeneratedFile, MethodStruct
 
@@ -40,6 +40,10 @@ CRITICAL RULES:
 11. Use ONLY ASCII characters in code and print statements (e.g., use '->' instead of '→') to prevent UnicodeEncodeError in Windows.
 12. Keep the paper's own hyperparameters in a clearly named config. Running `python train.py` with no arguments must use a small demo config (same architecture, smaller sizes, at most 3 epochs) that finishes in under 60 seconds on a laptop CPU, and must print the loss for each epoch.
 13. Synthetic data must have a pattern the model can learn, so the loss goes down, and the output must say the data is synthetic.
+14. The paper text is the authority. The extracted lists above it can be incomplete or wrong, so where they differ, follow the text.
+15. Read the whole paper text before you write. Implement every numbered equation and every module it describes, with the same operations, order, signs and initial values.
+16. The paper config must use the loss, optimizer (with betas and weight decay), learning rate, schedule, batch size, epochs and sizes that the paper gives for its own method. They are often in the passages from other parts of the paper.
+17. Where the paper does not give something, choose a sensible value and list it under "Assumptions" in the docstring at the top of the file. Never present an assumed value as the paper's.
 
 OUTPUT FORMAT:
 Return ONLY a JSON array of file objects. No markdown, no explanation.
@@ -69,6 +73,9 @@ USER_PROMPT_TEMPLATE = """## Paper: {algorithm_name}
 - Learning rate: {learning_rate}
 - Batch size: {batch_size}
 - Epochs: {epochs}
+- Weight decay: {weight_decay}
+- Learning rate schedule: {schedule}
+- Other settings: {details}
 
 ### Mathematical Equations
 {equations}
@@ -76,7 +83,7 @@ USER_PROMPT_TEMPLATE = """## Paper: {algorithm_name}
 ### Datasets
 {datasets}
 {confidence_notes}
-### Raw Method Section from Paper
+### Text from the Paper
 {paper_text}
 
 ### Required Output Files
@@ -117,14 +124,14 @@ def generate_code(
 
     # Build confidence warning notes
     confidence_notes = ""
-    if method.confidence:
-        low_conf = method.low_confidence_fields(threshold=0.5)
-        if low_conf:
-            confidence_notes = (
-                "\n### ⚠️ Low-Confidence Fields (use sensible defaults, mark with comments)\n"
-                + "\n".join(f"- {f}: possibly inferred, not explicitly stated" for f in low_conf)
-                + "\n"
-            )
+    source = method.confidence.get("method_text")
+    notes = [f"- {source.evidence} Parts of the method may be missing from the text below. Say so in the docstring."] if source and source.score < 0.5 else []
+    notes += [f"- {f}: possibly inferred, not explicitly stated" for f in method.low_confidence_fields(threshold=0.5) if f != "method_text"]
+    if notes:
+        confidence_notes = "\n### Low-Confidence Fields (check them against the text, and mark what you assume)\n" + "\n".join(notes) + "\n"
+
+    def missing(default: str) -> str:
+        return f"Not extracted. Look in the text. If the paper does not give it, assume {default} and say so"
 
     user_prompt = USER_PROMPT_TEMPLATE.format(
         algorithm_name=method.algorithm_name or "Unknown Model",
@@ -137,15 +144,18 @@ def generate_code(
         attention_type=arch.attention_type or "None",
         key_components=", ".join(arch.key_components) if arch.key_components else "None",
         preprocessing=", ".join(arch.preprocessing) if arch.preprocessing else "Not specified",
-        optimizer=training.optimizer or "Adam (default)",
-        loss=training.loss or "CrossEntropyLoss (default)",
-        learning_rate=training.learning_rate or "0.001 (default)",
-        batch_size=training.batch_size or "32 (default)",
-        epochs=training.epochs or "10 (default)",
+        optimizer=training.optimizer or missing("Adam"),
+        loss=training.loss or missing("the usual loss for this task"),
+        learning_rate=training.learning_rate or missing("0.001"),
+        batch_size=training.batch_size or missing("32"),
+        epochs=training.epochs or missing("10"),
+        weight_decay=training.weight_decay if training.weight_decay is not None else "Not extracted",
+        schedule=training.schedule or "Not extracted",
+        details="; ".join(training.details) or "None extracted",
         equations="\n".join(f"- {eq}" for eq in method.equations) if method.equations else "None specified",
         datasets=", ".join(method.datasets) if method.datasets else "No specific dataset mentioned (use synthetic data)",
         confidence_notes=confidence_notes,
-        paper_text=paper_text[:16000] if paper_text else "No raw text available.",
+        paper_text=paper_text[:MAX_TEXT_LENGTH_FOR_LLM] if paper_text else "No raw text available.",
     )
 
     logger.info(

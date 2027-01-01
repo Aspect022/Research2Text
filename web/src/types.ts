@@ -13,7 +13,10 @@ export type Method = {
   algorithm_name?: string | null;
   paper_summary?: string | null;
   datasets?: string[];
-  training?: Record<'optimizer' | 'loss' | 'epochs' | 'learning_rate' | 'batch_size', string | number | null>;
+  training?: Record<'optimizer' | 'loss' | 'epochs' | 'learning_rate' | 'batch_size', string | number | null> & {
+    weight_decay?: number | null;
+    schedule?: string | null;
+  };
   architecture?: {
     layer_types?: string[];
     hidden_dims?: number[];

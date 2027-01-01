@@ -798,7 +798,7 @@ def run_code_generation(base_name: str):
     method_struct = results.get("method_struct", {})
     equations = results.get("equations", [])
     datasets = results.get("datasets", {})
-    text = results.get("extracted_text", "")
+    text = results.get("method_text") or results.get("extracted_text", "")
 
     orchestrator = Orchestrator()
     code_results = orchestrator.generate_code(

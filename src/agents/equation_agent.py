@@ -34,21 +34,15 @@ class EquationAgent(BaseAgent):
             # Normalize equation string
             normalized = normalize_equation_strings([equation])[0] if equation else ""
             
-            # Convert to SymPy
+            # None when the text is a name or uses notation the parser does not know
             sympy_expr = to_sympy(normalized)
-            
-            # Convert to PyTorch (if SymPy conversion succeeded)
-            pytorch_code = None
-            if sympy_expr is not None:
-                pytorch_code = self._sympy_to_pytorch(sympy_expr)
-            
+
             return AgentResponse(
                 success=True,
                 data={
                     "original": equation,
                     "normalized": normalized,
                     "sympy": str(sympy_expr) if sympy_expr is not None else None,
-                    "pytorch": pytorch_code,
                     "format": eq_format
                 }
             )
@@ -58,32 +52,10 @@ class EquationAgent(BaseAgent):
                 error=f"Equation processing failed: {str(e)}"
             )
     
-    def _sympy_to_pytorch(self, sympy_expr) -> str:
-        """Convert SymPy expression to PyTorch code."""
-        try:
-            # This is a simplified conversion - can be enhanced
-            expr_str = str(sympy_expr)
-            # Basic mapping of common operations
-            pytorch_mapping = {
-                "sin": "torch.sin",
-                "cos": "torch.cos",
-                "exp": "torch.exp",
-                "log": "torch.log",
-            }
-            
-            pytorch_code = expr_str
-            for sympy_op, torch_op in pytorch_mapping.items():
-                pytorch_code = pytorch_code.replace(sympy_op, torch_op)
-            
-            return f"import torch\nresult = {pytorch_code}"
-        except Exception:
-            return None
-    
     def get_capabilities(self) -> Dict[str, Any]:
         return {
-            "description": "Convert equations to SymPy and PyTorch representations",
-            "input_formats": ["latex", "text", "image"],
-            "output_formats": ["sympy", "pytorch"],
-            "success_rate": "78% direct, 95% with fallback"
+            "description": "Convert equations from LaTeX to SymPy",
+            "input_formats": ["latex", "text"],
+            "output_formats": ["sympy"],
         }
 
